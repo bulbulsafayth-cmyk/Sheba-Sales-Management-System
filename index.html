@@ -2732,10 +2732,77 @@ async function cashPage(){
 
 
 /* ---------- Monthly Backup (Admin): every table is downloaded into one Excel file ---------- */
+async function bkHash(s){
+  s='sheba|'+s;
+  try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 's2:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 'd:'+h.toString(16)
+}
 async function backupPage(){
+  const p=$('page'),tok=navToken;
+  p.innerHTML='<h1 class="page-title">Monthly Backup</h1><div class="panel"><div class="muted">Checking…</div></div>';
+  const q=await db.from('app_settings').select('value').eq('key','backup_pw').maybeSingle();
+  if(tok!==navToken)return;
+  if(q.error)return msg(p,'Could not read settings: '+(q.error.message||q.error));
+  const cur=q.data&&q.data.value,has=!!cur;
+  p.innerHTML=`<h1 class="page-title">Monthly Backup</h1><div class="panel" style="max-width:420px"><div class="sub">${has?'Enter the backup password to open this page.':'First time: set a password. It will be asked every time you open Backup / Restore.'}</div><div class="form-grid"><div><label>${has?'Password':'New password (at least 4 characters)'}</label><input type="password" id="bkPw" autocomplete="off"></div>${has?'':'<div><label>Repeat password</label><input type="password" id="bkPw2" autocomplete="off"></div>'}</div><div class="form-actions"><button id="bkGo">${has?'Open':'Set password & open'}</button></div><div id="bkPwMsg" style="margin-top:10px"></div></div>`;
+  const go1=async()=>{
+    const v=$('bkPw').value;
+    if(has){
+      if(await bkHash(v)!==cur){msg($('bkPwMsg'),'Wrong password.');$('bkPw').value='';return}
+    }else{
+      if(v.length<4)return msg($('bkPwMsg'),'Use at least 4 characters.');
+      if(v!==$('bkPw2').value)return msg($('bkPwMsg'),'The two passwords do not match.');
+      const r=await setSetting('backup_pw',await bkHash(v));
+      if(r)return msg($('bkPwMsg'),'Could not save the password: '+r);
+    }
+    if(tok!==navToken)return;
+    await backupInner();
+  };
+  $('bkGo').onclick=go1;$('bkPw').onkeydown=e=>{if(e.key==='Enter'&&(has||!$('bkPw2')))go1()};
+  if($('bkPw2'))$('bkPw2').onkeydown=e=>{if(e.key==='Enter')go1()};
+}
+async function backupInner(){
   const p=$('page');
-  const T=['sales_entries','sales_items','retailers','dsos','brands','roads','products','dso_brands','dso_roads','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','app_settings'];
-  p.innerHTML=`<h1 class="page-title">Monthly Backup</h1><div class="sub">Download all your data into one Excel file. Do this on the 1st of every month and keep the file on your computer and Google Drive.</div><div class="panel"><div class="form-actions"><button id="bkRun">⬇ Download backup (Excel)</button></div><div id="bkMsg" style="margin-top:12px"></div><div id="bkList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>`;
+  const T=['brands','roads','dsos','retailers','products','dso_brands','dso_roads','sales_entries','sales_items','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','app_settings'];
+  p.innerHTML=`<h1 class="page-title">Monthly Backup</h1><div class="sub">Download all your data into one Excel file. Do this on the 1st of every month and keep the file on your computer and Google Drive.</div><div class="panel"><div class="form-actions"><button id="bkRun">⬇ Download backup (Excel)</button></div><div id="bkMsg" style="margin-top:12px"></div><div id="bkList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>
+  <div class="panel" style="margin-top:14px"><h3 style="margin-top:0">Restore from backup</h3><div class="sub">Choose a backup Excel file that this app downloaded earlier. Rows that already exist are overwritten with the file's values; rows missing from the database are added. Nothing is deleted. Login users (passwords) are not part of the backup.</div><div class="form-actions"><input type="file" id="rsFile" accept=".xlsx"><button id="rsRun" class="secondary" disabled>Restore now</button></div><div id="rsMsg" style="margin-top:12px"></div><div id="rsList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>`;
+  let RS=null;
+  const unj=v=>{if(typeof v==='string'&&/^\s*[\[{]/.test(v)){try{const o=JSON.parse(v);if(o&&typeof o==='object')return o}catch(e){}}return v};
+  $('rsFile').onchange=async()=>{
+    RS=null;$('rsRun').disabled=true;$('rsList').innerHTML='';
+    const f=$('rsFile').files[0];if(!f)return;
+    if(!window.XLSX||!XLSX.read)return msg($('rsMsg'),'The Excel library could not load. Check the internet connection.');
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});RS={};let tot=0;const lines=[];
+      for(const t of T){
+        const ws=wb.Sheets[t];if(!ws){lines.push('– '+t+': not in file');continue}
+        const rows=XLSX.utils.sheet_to_json(ws,{defval:null}).filter(r=>Object.values(r).some(v=>v!==null)).map(r=>{const o={};for(const k in r)o[k]=unj(r[k]);return o});
+        RS[t]=rows;tot+=rows.length;lines.push('• '+t+': '+rows.length+' rows');
+      }
+      $('rsList').innerHTML=lines.map(esc).join('<br>');
+      if(!tot)return msg($('rsMsg'),'No data found in this file. Choose a backup file made by this app.');
+      $('rsMsg').innerHTML='<div class="notice">'+tot+' rows ready. Check the list, then press Restore now.</div>';$('rsRun').disabled=false;
+    }catch(e){msg($('rsMsg'),'Could not read this file: '+(e.message||e))}
+  };
+  $('rsRun').onclick=async()=>{
+    if(!RS)return;
+    if(!confirm('Restore this backup into the database now? Existing rows with the same id will be overwritten with the file values.'))return;
+    const btn=$('rsRun');btn.disabled=true;const log=[];let ok=0,bad=0;
+    for(const t of T){
+      const rows=RS[t];if(!rows||!rows.length)continue;
+      $('rsMsg').innerHTML='<div class="notice">Restoring '+esc(t)+'…</div>';
+      let done=0,err=null;
+      for(let i=0;i<rows.length;i+=200){
+        const r=await db.from(t).upsert(rows.slice(i,i+200));
+        if(r.error){err=r.error.message||String(r.error);break}
+        done+=Math.min(200,rows.length-i);
+      }
+      if(err){bad++;log.push('✗ '+t+': stopped after '+done+' rows ('+err+')')}else{ok++;log.push('✓ '+t+': '+done+' rows')}
+    }
+    $('rsList').innerHTML=log.map(esc).join('<br>');
+    $('rsMsg').innerHTML='<div class="notice '+(bad?'error':'success')+'">Restore finished: '+ok+' tables done'+(bad?', '+bad+' with problems (see list)':'')+'.</div>';
+    btn.disabled=false;
+  };
   $('bkRun').onclick=async()=>{
     if(!window.XLSX)return msg($('bkMsg'),'The Excel library could not load. Check the internet connection.');
     const btn=$('bkRun');btn.disabled=true;const wb=XLSX.utils.book_new(),log=[];let tot=0;
