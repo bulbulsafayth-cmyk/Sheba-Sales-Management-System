@@ -325,6 +325,7 @@ async function showDsoPicker(){
   $('authFields').classList.add('hidden');$('dsoStep').classList.remove('hidden');$('loginMsg').innerHTML='';
 }
 async function enterDso(d){d.brandIds=await dsoBrandIds(d);d.roadIds=await dsoRoadIds(d);currentDso=d;store.set('dsoId',d.id);
+  try{db.from('dso_last_login').upsert({dso_id:String(d.id),last_login:new Date().toISOString()}).then(()=>{},()=>{})}catch(e){}
   showApp('dso')}
 async function useDso(id,gate){const {data}=await db.from('dsos').select(DSO_COLS).eq('id',id).eq('is_active',true).maybeSingle();if(!data)return false;if(gate&&!(await dsoApprovalGate(data)))return 'denied';await enterDso(data);return true}
 /* FIX 2: DSO sessions are restored on refresh too */
@@ -428,6 +429,17 @@ async function dashboard(){
   const wd=new Date(t0+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'});
   const row=(id,title)=>`<div class="dash-h">${title}</div><div class="cards cards5" id="${id}"></div>`;
   p.innerHTML=`<div class="hero"><div><div class="hero-h">${greet}, ${esc(who)}</div><div class="hero-s">${wd}, ${fmtDate(t0)} · ${isAdmin?'Distribution sales overview':'Your sales summary'}</div></div><div class="hero-a"><button onclick="go('sales')">＋ New sales entry</button><button class="ghost" onclick="go('reports')">Reports</button><button class="ghost" onclick="go('sheet')">Daily sales sheet</button></div></div>${row('todayStats','Today · '+fmtDate(t0))}${row('monthStats','This month · '+MON[Number(t0.slice(5,7))-1]+' '+t0.slice(0,4))}<div class="dgrid"><div class="panel"><h3>This month by brand</h3><div id="brandBars"><p class="muted">Loading…</p></div></div>${isAdmin?'<div class="panel"><h3>Top DSOs this month</h3><div id="dsoBars"><p class="muted">Loading…</p></div></div>':''}</div>${isAdmin?'<div class="chips" id="stats"></div>':''}`;
+  if(isAdmin){
+    p.querySelector('.hero').insertAdjacentHTML('afterend','<div class="panel" id="llBox"><h3 style="margin-top:0">DSO last login</h3><div id="llBody" class="muted">Loading…</div></div>');
+    Promise.all([db.from('dso_last_login').select('*'),db.from('dsos').select('id,full_name').eq('is_active',true).order('full_name')]).then(([L,D])=>{
+      if(tok!==navToken||!$('llBody'))return;
+      if(L.error){$('llBody').textContent='Not set up yet. Run dso-last-login-setup.sql in Supabase (SQL Editor), then reload.';return}
+      const m=Object.fromEntries((L.data||[]).map(x=>[String(x.dso_id),x.last_login]));
+      const f=iso=>{if(!iso)return '—';const d=new Date(iso);return d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})};
+      const rows=(D.data||[]).map(x=>({n:x.full_name,t:m[String(x.id)]||null})).sort((a,b)=>(b.t||'').localeCompare(a.t||''));
+      $('llBody').innerHTML='<div class="table-wrap"><table><thead><tr><th>DSO</th><th>Last login</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.n)+'</td><td>'+f(r.t)+'</td></tr>').join('')+'</tbody></table></div>';
+    }).catch(()=>{if($('llBody'))$('llBody').textContent='Could not load.'});
+  }
   p.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:14px"><h3>Top retailers of this month</h3><div class="tabs" id="retTabs" style="margin:0 0 12px"></div><div id="retBars"></div></div>');
   /* show / hide (drop-down) for the three dashboard panels; state is remembered */
   [...p.querySelectorAll('.panel')].filter(x=>/^(This month by brand|Top DSOs this month|Top retailers of this month)$/.test((x.querySelector(':scope>h3')||{}).textContent||'')).forEach(pn=>{
@@ -2763,7 +2775,7 @@ async function backupPage(){
 }
 async function backupInner(){
   const p=$('page');
-  const T=['brands','roads','dsos','retailers','products','dso_brands','dso_roads','sales_entries','sales_items','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','app_settings'];
+  const T=['brands','roads','dsos','retailers','products','dso_brands','dso_roads','sales_entries','sales_items','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','dso_last_login','app_settings'];
   p.innerHTML=`<h1 class="page-title">Monthly Backup</h1><div class="sub">Download all your data into one Excel file. Do this on the 1st of every month and keep the file on your computer and Google Drive.</div><div class="panel"><div class="form-actions"><button id="bkRun">⬇ Download backup (Excel)</button></div><div id="bkMsg" style="margin-top:12px"></div><div id="bkList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>
   <div class="panel" style="margin-top:14px"><h3 style="margin-top:0">Restore from backup</h3><div class="sub">Choose a backup Excel file that this app downloaded earlier. Rows that already exist are overwritten with the file's values; rows missing from the database are added. Nothing is deleted. Login users (passwords) are not part of the backup.</div><div class="form-actions"><input type="file" id="rsFile" accept=".xlsx"><button id="rsRun" class="secondary" disabled>Restore now</button></div><div id="rsMsg" style="margin-top:12px"></div><div id="rsList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>`;
   let RS=null;
