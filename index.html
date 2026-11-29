@@ -429,8 +429,9 @@ async function dashboard(){
   const wd=new Date(t0+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'});
   const row=(id,title)=>`<div class="dash-h">${title}</div><div class="cards cards5" id="${id}"></div>`;
   p.innerHTML=`<div class="hero"><div><div class="hero-h">${greet}, ${esc(who)}</div><div class="hero-s">${wd}, ${fmtDate(t0)} · ${isAdmin?'Distribution sales overview':'Your sales summary'}</div></div><div class="hero-a"><button onclick="go('sales')">＋ New sales entry</button><button class="ghost" onclick="go('reports')">Reports</button><button class="ghost" onclick="go('sheet')">Daily sales sheet</button></div></div>${row('todayStats','Today · '+fmtDate(t0))}${row('monthStats','This month · '+MON[Number(t0.slice(5,7))-1]+' '+t0.slice(0,4))}<div class="dgrid"><div class="panel"><h3>This month by brand</h3><div id="brandBars"><p class="muted">Loading…</p></div></div>${isAdmin?'<div class="panel"><h3>Top DSOs this month</h3><div id="dsoBars"><p class="muted">Loading…</p></div></div>':''}</div>${isAdmin?'<div class="chips" id="stats"></div>':''}`;
+  p.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:14px"><h3>Top retailers of this month</h3><div class="tabs" id="retTabs" style="margin:0 0 12px"></div><div id="retBars"></div></div>');
   if(isAdmin){
-    p.querySelector('.hero').insertAdjacentHTML('afterend','<div class="panel" id="llBox"><h3 style="margin-top:0">DSO last login</h3><div id="llBody" class="muted">Loading…</div></div>');
+    p.insertAdjacentHTML('beforeend','<div class="panel" id="llBox" style="margin-top:14px"><h3>DSO last login</h3><div id="llBody" class="muted">Loading…</div></div>');
     Promise.all([db.from('dso_last_login').select('*'),db.from('dsos').select('id,full_name').eq('is_active',true).order('full_name')]).then(([L,D])=>{
       if(tok!==navToken||!$('llBody'))return;
       if(L.error){$('llBody').textContent='Not set up yet. Run dso-last-login-setup.sql in Supabase (SQL Editor), then reload.';return}
@@ -440,9 +441,8 @@ async function dashboard(){
       $('llBody').innerHTML='<div class="table-wrap"><table><thead><tr><th>DSO</th><th>Last login</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.n)+'</td><td>'+f(r.t)+'</td></tr>').join('')+'</tbody></table></div>';
     }).catch(()=>{if($('llBody'))$('llBody').textContent='Could not load.'});
   }
-  p.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:14px"><h3>Top retailers of this month</h3><div class="tabs" id="retTabs" style="margin:0 0 12px"></div><div id="retBars"></div></div>');
   /* show / hide (drop-down) for the three dashboard panels; state is remembered */
-  [...p.querySelectorAll('.panel')].filter(x=>/^(This month by brand|Top DSOs this month|Top retailers of this month)$/.test((x.querySelector(':scope>h3')||{}).textContent||'')).forEach(pn=>{
+  [...p.querySelectorAll('.panel')].filter(x=>/^(This month by brand|Top DSOs this month|Top retailers of this month|DSO last login)$/.test((x.querySelector(':scope>h3')||{}).textContent||'')).forEach(pn=>{
     const h=pn.querySelector(':scope>h3'),key='fold_'+h.textContent;pn.classList.add('fold');
     let off=false;try{off=localStorage.getItem(key)==='1'}catch(e){}
     const set=f=>{pn.classList.toggle('folded',f);h.dataset.ar=f?'Show ▾':'Hide ▴';try{localStorage.setItem(key,f?'1':'0')}catch(e){}};
