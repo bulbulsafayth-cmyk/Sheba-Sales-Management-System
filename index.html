@@ -23,6 +23,36 @@ textarea{width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:9px
 @media print{.sidebar,.top,.form-grid,.form-actions,.pager,.toolbar,.noprint{display:none!important}.content{padding:0}body{background:#fff}.card,.panel{border:0;padding:0}.table-wrap{overflow:visible}}
 
 
+/* dashboard polish */
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 88% -20%,#60a5fa66 0,transparent 45%),radial-gradient(circle at 5% 120%,#22d3ee33 0,transparent 40%),linear-gradient(120deg,#0f1f36,#1d4ed8);padding:26px 30px;border-radius:18px;box-shadow:0 14px 30px -18px #1d4ed8cc}
+.hero:after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:34px solid #ffffff12;pointer-events:none}
+.hero-h{font-size:26px;letter-spacing:-.01em}.hero-s{opacity:.85;font-size:13.5px}
+.hero-a button{border-radius:10px;font-weight:700;box-shadow:0 6px 14px -8px #0008;transition:transform .12s}.hero-a button:hover{transform:translateY(-1px)}
+.dash-h{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:20px 2px 10px;font-size:12px;color:#5b6b86;letter-spacing:.1em}
+.dash-h:after{content:'';flex:1;height:1px;background:var(--line);margin-left:8px}
+.cards5{gap:14px}
+.kcard{position:relative;overflow:hidden;border-radius:16px;padding:16px 16px 16px 18px;box-shadow:0 1px 2px #14243a0d,0 10px 22px -16px #14243a55;transition:transform .15s,box-shadow .15s}
+.kcard:hover{transform:translateY(-2px);box-shadow:0 1px 2px #14243a0d,0 16px 28px -16px #14243a77}
+.kcard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#60a5fa,#2563eb)}
+.kcard.kc-green:before{background:linear-gradient(#34d399,#0f9d72)}.kcard.kc-red:before{background:linear-gradient(#f87171,#d92d20)}.kcard.kc-amber:before{background:linear-gradient(#fbbf24,#d97706)}
+.kcard .ic{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#eaf0fb,#dbe7fb)}
+.kc-green .ic{background:linear-gradient(145deg,#e3f7ef,#c9f0e1)}.kc-red .ic{background:linear-gradient(145deg,#feeceb,#fcd7d4)}.kc-amber .ic{background:linear-gradient(145deg,#fff4dc,#fde7b0)}
+.kcard .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.kcard .v{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.insight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.ins{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 22px -18px #14243a66}
+.ins .t{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ins .t b{font-size:20px;letter-spacing:-.01em;color:#182338;text-transform:none}
+.ins .pb{height:8px;border-radius:99px;background:#eef2f8;margin-top:10px;overflow:hidden}.ins .pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.ins.g .pb i{background:linear-gradient(90deg,#0f9d72,#34d399)}.ins.r .pb i{background:linear-gradient(90deg,#d92d20,#f87171)}.ins.a .pb i{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.ins small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.insight{grid-template-columns:1fr}.hero-h{font-size:21px}}
+.dgrid .panel,#retBars{min-width:0}
+.panel>h3{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;font-size:15px}.cards5 .kcard .v{font-size:19px}@media(max-width:620px){.cards5 .kcard{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 14px 14px 16px}.cards5 .kcard .ic{width:36px;height:36px;font-size:15px}.cards5 .kcard .v{font-size:16px;white-space:nowrap}.cards5 .kcard .k{font-size:10px}}
+.panel>h3:before{content:'';width:4px;height:16px;border-radius:2px;background:var(--blue)}
+.bar{height:10px}.bar i{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.bar-row:hover{background:#f6f9ff}
+.chips span{box-shadow:0 6px 14px -12px #14243a77}
 /* dark mode: white cards, panels, tables and fields turn dark; the blue background stays. Report sheets (.sheet) and printing stay light. */
 html.dark{--bg:#0b1626;--line:#22344f;--muted:#94a3b8;color-scheme:dark}
 html.dark body{color:#e2e8f0}
@@ -38,7 +68,7 @@ html.dark .table-wrap:not(.sheet *) table td{background:transparent;color:#e2e8f
 html.dark .table-wrap:not(.sheet *) tr:hover td{background:#14243a}
 html.dark .rtypes button{background:#14243a;color:#cbd5e1;border-color:#2b3f5e}
 html.dark .rtypes button.on{background:#2563eb;color:#fff}
-html.dark .top{background:#0f1b2e!important;color:#e2e8f0;border-color:#22344f}html.dark .top strong{color:#f1f5f9}html.dark .pill{background:#14243a;color:#cbd5e1}html.dark .dash-h{background:#0f1b2e!important;color:#cbd5e1;border-color:#2b3f5e}html.dark .kcard .ic{background:#14243a!important}
+html.dark .top{background:#0f1b2e!important;color:#e2e8f0;border-color:#22344f}html.dark .top strong{color:#f1f5f9}html.dark .pill{background:#14243a;color:#cbd5e1}html.dark .dash-h{background:#0f1b2e!important;color:#cbd5e1;border-color:#2b3f5e}html.dark .kcard .ic{background:#14243a!important}html.dark .ins{background:#0f1b2e;border-color:#22344f}html.dark .ins .t b{color:#f1f5f9}html.dark .ins .pb{background:#14243a}html.dark .bar-row:hover{background:#14243a}html.dark .dash-h{color:#94a3b8}
 html.dark .notice{background:#14243a;color:#e2e8f0;border-color:#2b3f5e}
 html.dark [style*="background:#fff"]:not(.sheet *):not(.sheet),html.dark [style*="background: #fff"]:not(.sheet *):not(.sheet),html.dark [style*="background:white"],html.dark [style*="background:#f8fafd"],html.dark [style*="background:#f8fafc"]{background:#0f1b2e!important;color:#e2e8f0}
 @media print{html.dark{color-scheme:light}html.dark body,html.dark .card,html.dark .panel,html.dark .table-wrap,html.dark input,html.dark select{background:#fff!important;color:#000!important}}
@@ -471,7 +501,8 @@ async function dashboard(){
     set(off);h.onclick=()=>set(!pn.classList.contains('folded'));
   });
   const card=(k,v,cls,ic)=>`<div class="kcard ${cls||''}"><div class="ic">${ic||'•'}</div><div><div class="k">${k}</div><div class="v">${v}</div></div></div>`;
-  const five=m=>card('Sales quantity',Number(m.qty).toLocaleString('en-US'),'','▣')+card('Sales amount',money(m.gross),'','Tk')+card('Trade promotion',money(m.tp),'kc-amber','％')+card('Collection amount',money(m.col),'kc-green','✓')+card('Due amount',money(m.due),'kc-red','!');
+  const m0s=x=>money(x).replace(/\.00$/,'');
+  const five=m=>card('Sales quantity',Number(m.qty).toLocaleString('en-US'),'','▣')+card('Sales amount',m0s(m.gross),'','Tk')+card('Trade promotion',m0s(m.tp),'kc-amber','％')+card('Collection amount',m0s(m.col),'kc-green','✓')+card('Due amount',m0s(m.due),'kc-red','!');
   $('todayStats').innerHTML=card('Loading…','…');$('monthStats').innerHTML=card('Loading…','…');
   try{
     if(isAdmin)Promise.all(['brands','roads','dsos','sales_entries'].map(count)).then(([b,r,d,s])=>{if(tok===navToken&&$('stats'))$('stats').innerHTML=[['Brands',b],['Roads',r],['DSOs',d],['Sales entries',s]].map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join('')}).catch(()=>{});
@@ -488,7 +519,9 @@ async function dashboard(){
     /* collection includes due-collection entries; due amount is from sales only */
     const agg=list=>{const a={qty:0,gross:0,tp:0,col:0,due:0};list.forEach(x=>{a.col+=Number(x.received_amount||0);if(Number(x.item_count)!==0){a.qty+=qtyBy[x.id]||0;a.gross+=Number(x.total_sales||0);a.tp+=Number(x.trade_promotion_amount||0);a.due+=Number(x.outstanding||0)}});return a};
     $('todayStats').innerHTML=five(agg(rows.filter(x=>x.sale_date===t0)));
-    $('monthStats').innerHTML=five(agg(rows));
+    const M=agg(rows);$('monthStats').innerHTML=five(M);
+    {const pc=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0,cr=pc(M.col,M.gross),dr=pc(M.due,M.gross),tr=pc(M.tp,M.gross);
+     $('monthStats').insertAdjacentHTML('afterend','<div class="insight"><div class="ins g"><div class="t">Collection rate<b>'+cr.toFixed(0)+'%</b></div><div class="pb"><i style="width:'+cr.toFixed(1)+'%"></i></div><small>Collected '+money(M.col).replace(/\.00$/,'')+' of '+money(M.gross).replace(/\.00$/,'')+' sales this month</small></div><div class="ins r"><div class="t">Due share<b>'+dr.toFixed(0)+'%</b></div><div class="pb"><i style="width:'+dr.toFixed(1)+'%"></i></div><small>'+money(M.due).replace(/\.00$/,'')+' still to be collected from this month\'s sales</small></div><div class="ins a"><div class="t">Trade promotion<b>'+tr.toFixed(1)+'%</b></div><div class="pb"><i style="width:'+Math.min(100,tr*4).toFixed(1)+'%"></i></div><small>'+money(M.tp).replace(/\.00$/,'')+' given as promotion</small></div></div>')}
     /* month ranking bars */
     const bars=(el,keyFn,nameFn,limit,src,emptyTxt)=>{
       const g=[...groupBy(src||rows,keyFn).values()].map(l=>({name:nameFn(l[0]),a:agg(l)})).sort((x,y)=>y.a.gross-x.a.gross).slice(0,limit);
@@ -2890,8 +2923,8 @@ const subRoadText=d=>d&&Array.isArray(d.subs)?d.subs.join(', '):'';
 /* ---------- Target vs Achievement, all DSOs on one sheet (Admin) ---------- */
 async function tvAdminPage(){
   const tok=navToken;
-  if(!document.getElementById('tvaCss')){const st=document.createElement('style');st.id='tvaCss';st.textContent='.tva-wrap{overflow:auto;background:#fff;color:#000;padding:10px}.tva{border-collapse:collapse;font:12px Arial,sans-serif;min-width:1250px;width:100%}.tva th,.tva td{border:1px solid #9aa3ad;padding:4px 5px;text-align:center;white-space:nowrap}.tva th{background:#efefef;font-weight:700;color:#000;text-transform:none;letter-spacing:0;font-size:12px}.tva td{color:#000;font-size:12px}.tva .sub td,.tva .tot td,.tva .grp td{color:#000}.tva th.ttl{background:#bfbfbf;font:700 20px Georgia,serif;padding:8px;color:#000;text-transform:none}.tva .logo{border:none;text-align:left;background:#fff}.tva .logo img{height:54px}.tva .tg{background:#ffeb9c}.tva .pc{background:#ff66cc;font-weight:700}.tva .sub td{background:#ffff00;font-weight:700}.tva .grp td{background:#d9d9d9;font:700 18px Arial,sans-serif;padding:6px}.tva .tot td{background:#bfbfbf;font-weight:700}.tva td.nm{font-weight:700}@media print{@page{size:A4 landscape;margin:6mm}.tva{font-size:9px;min-width:0}.tva th,.tva td{padding:2px 3px}}';document.head.appendChild(st)}
-  $('page').innerHTML=`<div class="noprint"><h1 class="page-title">Target vs Achievement</h1><div class="sub">All DSOs on one sheet. Targets are what each DSO filled in on their own login; achievements come from the sales entries (or the DSO's corrected figures).</div><div class="panel"><div class="form-grid"><div><label>Date</label><input type="date" id="tvaDate"></div></div><div class="form-actions"><button id="tvaGo">Show</button><button class="secondary" id="tvaPrint">Print</button><button class="secondary" id="tvaImg">Share picture</button><button class="secondary" id="tvaXls">Excel</button></div></div><div id="tvaMsg"></div></div><div class="tva-wrap" id="tvaOut"></div>`;
+  if(!document.getElementById('tvaCss')){const st=document.createElement('style');st.id='tvaCss';st.textContent='@page tva{size:A4 landscape;margin:6mm}@media print{.tva-wrap{page:tva;overflow:visible!important;padding:0!important}}.tva-wrap{overflow:auto;background:#fff;color:#000;padding:10px}.tva{border-collapse:collapse;font:12px Arial,sans-serif;min-width:1250px;width:100%}.tva th,.tva td{border:1px solid #9aa3ad;padding:4px 5px;text-align:center;white-space:nowrap}.tva th{background:#efefef;font-weight:700;color:#000;text-transform:none;letter-spacing:0;font-size:12px}.tva td{color:#000;font-size:12px}.tva .sub td,.tva .tot td,.tva .grp td{color:#000}.tva th.ttl{background:#bfbfbf;font:700 20px Georgia,serif;padding:8px;color:#000;text-transform:none}.tva .logo{border:none;text-align:left;background:#fff}.tva .logo img{height:54px}.tva .tg{background:#ffeb9c}.tva .pc{background:#ff66cc;font-weight:700}.tva .sub td{background:#ffff00;font-weight:700}.tva .grp td{background:#d9d9d9;font:700 18px Arial,sans-serif;padding:6px}.tva .tot td{background:#bfbfbf;font-weight:700}.tva td.nm{font-weight:700}@media print{@page{size:A4 landscape;margin:6mm}.tva{font-size:9px;min-width:0}.tva th,.tva td{padding:2px 3px}}';document.head.appendChild(st)}
+  $('page').innerHTML=`<div class="noprint"><h1 class="page-title">Target vs Achievement</h1><div class="sub">All DSOs on one sheet. Targets are what each DSO filled in on their own login; achievements come from the sales entries (or the DSO's corrected figures).</div><div class="panel"><div class="form-grid"><div><label>Date</label><input type="date" id="tvaDate"></div></div><div class="form-actions"><button id="tvaGo">Show</button><button class="secondary" id="tvaPrint">Print</button><button class="secondary" id="tvaImg">Share picture</button><button class="secondary" id="tvaSave">Save picture</button><button class="secondary" id="tvaXls">Excel</button></div></div><div id="tvaMsg"></div></div><div class="tva-wrap" id="tvaOut"></div>`;
   const f=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
   const num=v=>{const n=Number(String(v==null?'':v).replace(/,/g,''));return Number.isFinite(n)?n:0};
   const BC=n=>{n=String(n||'');return /oppo/i.test(n)?['#00c800','#000']:/vivo/i.test(n)?['#1f1fe8','#fff']:/samsung/i.test(n)?['#00205b','#fff']:/zte|huawei/i.test(n)?['#10243e','#fff']:/nokia|htc|moto/i.test(n)?['#00b0f0','#000']:/realme|honor|tecno|infinix|itel/i.test(n)?['#7c3aed','#fff']:['#e5e7eb','#000']};
@@ -2956,25 +2989,48 @@ async function tvAdminPage(){
     }catch(e){$('tvaMsg').innerHTML='';msg($('tvaMsg'),e.message||String(e))}
   };
   $('tvaDate').value=today();$('tvaGo').onclick=run;$('tvaDate').onchange=run;
-  $('tvaPrint').onclick=()=>window.print();
+  /* print on ONE page: shrink the sheet to fit A4 landscape (width and height) while printing */
+  const fitOne=()=>{const w=$('tvaOut'),t=w.querySelector('table');if(!t)return;w.style.zoom='';const tw=t.offsetWidth,th=t.offsetHeight;const AW=(297-12)*3.7795-12,AH=(210-12)*3.7795-50;const z=Math.min(1,AW/tw,AH/th);w.style.zoom=z.toFixed(3)};
+  const unfit=()=>{const w=$('tvaOut');if(w)w.style.zoom=''};
+  window.addEventListener('beforeprint',()=>{if($('tvaOut'))fitOne()});window.addEventListener('afterprint',unfit);
+  $('tvaPrint').onclick=()=>{fitOne();window.print();setTimeout(unfit,1500)};
   $('tvaXls').onclick=()=>{if(!SHEET)return;try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[SHEET.title],[],...SHEET.x]),'Target vs Achievement');XLSX.writeFile(wb,'Target_vs_Achievement_'+SHEET.date+'.xlsx')}catch(e){msg($('tvaMsg'),'Could not make the Excel file: '+(e.message||e))}};
   const sendImg=async file=>{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Target vs Achievement'});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
     msg($('tvaMsg'),'The picture was saved on this device. Send it from Downloads or Gallery.','success');
   };
+  /* picture of the WHOLE sheet: copy it off-screen at full width so nothing is cut at the edge */
+  const makePic=async()=>{
+    await loadH2C();
+    const src=$('tvaOut'),t=src.querySelector('table');
+    const holder=document.createElement('div');holder.style.cssText='position:absolute;left:0;top:0;z-index:-1;background:#fff;padding:10px;overflow:visible;width:max-content;pointer-events:none';
+    const c=t.cloneNode(true);c.style.minWidth=t.offsetWidth+'px';c.style.width=t.offsetWidth+'px';holder.appendChild(c);document.body.appendChild(holder);
+    try{
+      const W=Math.ceil(holder.scrollWidth),H=Math.ceil(holder.scrollHeight);
+      const cv=await html2canvas(holder,{scale:2,backgroundColor:'#ffffff',useCORS:true,width:W,height:H,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0});
+      const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+      return new File([blob],'Target_vs_Achievement_'+SHEET.date+'.png',{type:'image/png'});
+    }finally{holder.remove()}
+  };
   $('tvaImg').onclick=async()=>{
     if(!SHEET)return;const b=$('tvaImg');
     if(pend){const fl=pend;pend=null;b.textContent='Share picture';try{await sendImg(fl)}catch(e){if(!e||e.name!=='AbortError')msg($('tvaMsg'),'Could not share: '+(e.message||e))}return}
     b.disabled=true;b.textContent='Preparing…';
     try{
-      await loadH2C();
-      const cv=await html2canvas($('tvaOut'),{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:Math.max(1300,$('tvaOut').scrollWidth)});
-      const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
-      const fl=new File([blob],'Target_vs_Achievement_'+SHEET.date+'.png',{type:'image/png'});
+      const fl=await makePic();
       b.disabled=false;b.textContent='Share picture';
       try{await sendImg(fl)}catch(e){if(e&&e.name==='NotAllowedError'){pend=fl;b.textContent='Picture ready - tap to share'}else if(e&&e.name!=='AbortError')msg($('tvaMsg'),'Could not share: '+(e.message||e))}
     }catch(e){b.disabled=false;b.textContent='Share picture';msg($('tvaMsg'),e.message||String(e))}
+  };
+  $('tvaSave').onclick=async()=>{
+    if(!SHEET)return;const b=$('tvaSave');b.disabled=true;b.textContent='Saving…';
+    try{
+      const fl=await makePic();
+      const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=fl.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+      msg($('tvaMsg'),'Picture saved on this device (Downloads / Gallery).','success');
+    }catch(e){msg($('tvaMsg'),'Could not save the picture: '+(e.message||e))}
+    b.disabled=false;b.textContent='Save picture';
   };
   run();
 }
