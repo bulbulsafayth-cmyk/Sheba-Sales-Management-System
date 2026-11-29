@@ -5,6 +5,7 @@
 <title>Sheba Distribution Sales &amp; Credit Management System</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14243a">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,6 +22,27 @@ textarea{width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:9px
 @media(max-width:620px){.app{display:block}.sidebar{width:100%;padding:12px}.brand{padding:4px 8px 12px}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;width:auto}.top{padding:0 16px}.content{padding:15px}.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.totals{grid-template-columns:repeat(2,1fr)}}
 @media print{.sidebar,.top,.form-grid,.form-actions,.pager,.toolbar,.noprint{display:none!important}.content{padding:0}body{background:#fff}.card,.panel{border:0;padding:0}.table-wrap{overflow:visible}}
 
+
+/* dark mode: white cards, panels, tables and fields turn dark; the blue background stays. Report sheets (.sheet) and printing stay light. */
+html.dark{--bg:#0b1626;--line:#22344f;--muted:#94a3b8;color-scheme:dark}
+html.dark body{color:#e2e8f0}
+html.dark .card,html.dark .panel,html.dark .kcard,html.dark .login,html.dark .totals div,html.dark .apwCard{background:#0f1b2e!important;color:#e2e8f0;border-color:#22344f}
+html.dark .kcard .k,html.dark .muted,html.dark .sub{color:#94a3b8}
+html.dark .kcard .v,html.dark h1,html.dark h2,html.dark h3,html.dark b,html.dark strong{color:#f1f5f9}
+html.dark input,html.dark select,html.dark textarea{background:#0b1626;color:#e2e8f0;border-color:#2b3f5e}
+html.dark input::placeholder{color:#64748b}
+html.dark button.secondary{background:#14243a;color:#e2e8f0;border-color:#2b3f5e}
+html.dark .table-wrap{background:#0f1b2e;border-color:#22344f}
+html.dark .table-wrap:not(.sheet *) table th{background:#14243a;color:#cbd5e1;border-color:#22344f}
+html.dark .table-wrap:not(.sheet *) table td{background:transparent;color:#e2e8f0;border-color:#22344f}
+html.dark .table-wrap:not(.sheet *) tr:hover td{background:#14243a}
+html.dark .rtypes button{background:#14243a;color:#cbd5e1;border-color:#2b3f5e}
+html.dark .rtypes button.on{background:#2563eb;color:#fff}
+html.dark .top{background:#0f1b2e!important;color:#e2e8f0;border-color:#22344f}html.dark .top strong{color:#f1f5f9}html.dark .pill{background:#14243a;color:#cbd5e1}html.dark .dash-h{background:#0f1b2e!important;color:#cbd5e1;border-color:#2b3f5e}html.dark .kcard .ic{background:#14243a!important}
+html.dark .notice{background:#14243a;color:#e2e8f0;border-color:#2b3f5e}
+html.dark [style*="background:#fff"]:not(.sheet *):not(.sheet),html.dark [style*="background: #fff"]:not(.sheet *):not(.sheet),html.dark [style*="background:white"],html.dark [style*="background:#f8fafd"],html.dark [style*="background:#f8fafc"]{background:#0f1b2e!important;color:#e2e8f0}
+@media print{html.dark{color-scheme:light}html.dark body,html.dark .card,html.dark .panel,html.dark .table-wrap,html.dark input,html.dark select{background:#fff!important;color:#000!important}}
+#themeBtn,#themeBtn2{padding:6px 10px}#themeBtn2{position:fixed;top:10px;right:10px;z-index:50}
 /* daily sales sheet */
 .sheetwrap{page:sheet}
 @page sheet{size:A4 landscape;margin:0 9mm 9mm 9mm}
@@ -266,8 +288,8 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc{margin-top:12px;font-size:12px}.shcalc .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.shcalc .ctt{font-weight:800;margin-bottom:4px}.shcalc .crow{display:flex;gap:6px;align-items:center;border-bottom:1px solid #888;padding:2px 0}.shcalc input{border:0!important;background:transparent!important;box-shadow:none!important;padding:3px 4px!important;font-size:12px!important;color:#000!important;min-width:0}.shcalc input.cn{flex:1}.shcalc input.ca{width:90px;text-align:right}.shcalc .ctot{font-weight:800;border-bottom:2px solid #000;justify-content:space-between;padding:4px}.shcalc .cx{border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 7px;line-height:20px;cursor:pointer}.shcalc .cadd{margin-top:6px;padding:4px 10px;font-size:12px}.shcalc .cok{margin-top:6px;color:#15803d;font-weight:700}.shcalc .cbad{margin-top:6px;color:#b91c1c;font-weight:700}@media(max-width:620px){.shcalc .cgrid{grid-template-columns:1fr}}@media print{.shcalc input::placeholder{color:transparent}}
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
-<div id="loginView" class="login-wrap"><div class="login"><h1>Sheba Distribution Sales &amp; Credit Management System</h1><p class="muted">Sign in to continue.</p><div id="loginMsg"></div><label>Login type</label><select id="loginType"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><input id="email" type="email" placeholder="Account email"><label>Password</label><input id="password" type="password" placeholder="Password"><button id="loginBtn">Continue</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><select id="dsoSelect"></select><button id="dsoContinueBtn">Continue as DSO</button><button id="backLoginBtn" class="secondary">Back</button></div><p class="muted" style="font-size:11px;margin-top:16px">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 26-Nov-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><button data-page="cash">▤ &nbsp; Daily Cash Status</button><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="loginView" class="login-wrap"><button class="secondary" id="themeBtn2" title="Light / Dark mode">◐ Dark</button><div class="login"><h1>Sheba Distribution Sales &amp; Credit Management System</h1><p class="muted">Sign in to continue.</p><div id="loginMsg"></div><label>Login type</label><select id="loginType"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><input id="email" type="email" placeholder="Account email"><label>Password</label><input id="password" type="password" placeholder="Password"><button id="loginBtn">Continue</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><select id="dsoSelect"></select><button id="dsoContinueBtn">Continue as DSO</button><button id="backLoginBtn" class="secondary">Back</button></div><p class="muted" style="font-size:11px;margin-top:16px">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 26-Nov-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><button data-page="cash">▤ &nbsp; Daily Cash Status</button><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="themeBtn" title="Light / Dark mode">◐ Dark</button><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -613,7 +635,7 @@ async function creditPage(){
       if(!(prev>0||g.td>0||rec>0))return;
       let cum=0,old=null;for(const c of g.ch){cum+=c.net;if(cum>g.paid+0.5){old=c.d;break}}
       const dp=left>0&&old?daysBetween(old,D):'';
-      const ov=OVR[g.rid+'|'+g.bid+'|'+(g.list||'')],shopN=(ov&&ov.shop_name)||g.shop,dsoN=(ov&&ov.resp_name)||g.dso;out.push({road:g.road,dso:dsoN,brand:g.brand,list:g.list,rid:g.rid,bid:g.bid,did:g.did,left,age:dp===''?-1:dp,c:[shopN,g.brand,dsoN,prev,g.td,rec,left,dp]});
+      const ov=OVR[g.rid+'|'+g.bid+'|'+(g.list||'')],shopN=(ov&&ov.shop_name)||g.shop,dsoN=(ov&&ov.resp_name)||g.dso,brN=(ov&&ov.brand_name)||g.brand;out.push({road:g.road,dso:dsoN,brand:brN,list:g.list,rid:g.rid,bid:g.bid,did:g.did,left,age:dp===''?-1:dp,c:[shopN,brN,dsoN,prev,g.td,rec,left,dp]});
     });
     /* One row per shop: brands and DSOs are listed in their cells, amounts are added up. Single-brand shops stay as they are. */
     SHOPPARTS={};
@@ -743,7 +765,7 @@ async function creditPage(){
       if(v.cheque){const ids=r.ids.join(',');return `<td class="noprint cract">${r.left>0.005?`<button data-act="rec" data-ids="${ids}" data-lefts="${r.lefts.join(',')}">Recovery</button> `:''}${r.hasRec?`<button class="secondary" data-act="unrec" data-ids="${ids}">Undo last</button> `:''}<button class="secondary" data-act="rem" data-ids="${ids}" data-v="${esc(r.rem)}">Remarks</button> <button class="secondary" data-act="qedit" data-ids="${ids}" data-shop="${esc(r.c[0])}" data-who="${esc(r.c[1])}" data-brand="${esc(r.c[2])}" data-recd="${r.rd||''}" data-pd="${r.pdr||''}" data-rem="${esc(r.rem)}">Edit</button> <button class="danger" data-act="del" data-ids="${ids}">Delete</button></td>`}
       if(r.key)return `<td class="noprint cract"><button class="secondary" data-act="cshop" data-k="${esc(r.key)}">Brands (${r.parts})</button> <button class="secondary" data-act="cedit" data-k="${esc(r.key)}">Edit</button></td>`;
       const dd=`data-rid="${r.rid}" data-bid="${r.bid}" data-did="${r.did||''}" data-list="${esc(r.list||'')}"`;
-      return `<td class="noprint cract">${r.left>0.005?`<button data-act="crec" ${dd} data-left="${r.left}">Recovery</button> `:''}<button class="secondary" data-act="cdue" ${dd}>+ Due</button> <button class="secondary" data-act="cent" ${dd}>Entries / Delete</button> <button class="secondary" data-act="cedit" ${dd} data-shop="${esc(r.c[0])}" data-dso="${esc(r.c[2])}">Edit</button></td>`;
+      return `<td class="noprint cract">${r.left>0.005?`<button data-act="crec" ${dd} data-left="${r.left}">Recovery</button> `:''}<button class="secondary" data-act="cdue" ${dd}>+ Due</button> <button class="secondary" data-act="cent" ${dd}>Entries / Delete</button> <button class="secondary" data-act="cedit" ${dd} data-shop="${esc(r.c[0])}" data-dso="${esc(r.c[2])}" data-brand="${esc(r.c[1])}">Edit</button></td>`;
     };
     const cell=(r,i)=>{const val=r.c[i];const isAmt=(v.sum||[]).includes(i);return `<td class="${isAmt?'n':(i===0?'l':'')}">${isAmt?fAmt(val):(v.cheque&&i===1&&r.hl?hiText(val,r.hl):esc(val===''||val==null?'':val))}</td>`};
     const tot=(rows,label,cls)=>`<tr class="${cls}"><td colspan="${v.cheque?5:4}" style="text-align:right">${esc(label)}</td>${v.head.map((h,i)=>i<(v.cheque?4:3)?'':(v.sum.includes(i)?`<td class="n">${fAmt(rows.reduce((x,r)=>x+Number(r.c[i]||0),0))}</td>`:'<td></td>')).join('')}${act?'<td class="noprint"></td>':''}</tr>`;
@@ -1074,7 +1096,7 @@ async function creditPage(){
   }
   /* ----- Admin: manual credit entries (new due / recovery / edit / delete) and cheque delete ----- */
   const dayOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));
-  const cmErr=e=>/credit_manual|credit_hidden|credit_overrides|schema cache|relation|does not exist/i.test(e.message||'')?'Manual credit entries are not set up yet. Run credit-manual-setup.sql and credit-edit-setup.sql in Supabase, then try again.':(e.message||String(e));
+  const cmErr=e=>/credit_manual|credit_hidden|credit_overrides|schema cache|relation|does not exist/i.test(e.message||'')?'Manual credit entries are not set up yet. Run credit-manual-setup.sql, credit-edit-setup.sql and credit-brand-edit-setup.sql in Supabase, then try again.':(e.message||String(e));
   const showNewDue=async()=>{
     const box=$('crForm');if(!box)return;
     box.innerHTML='<div class="notice" style="margin-top:12px">Loading shops…</div>';
@@ -1186,7 +1208,7 @@ async function creditPage(){
   }
   function showShopBrands(k){
     const parts=SHOPPARTS[k],box=$('crForm');if(!parts||!box)return;
-    box.innerHTML=`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 10px">${esc(parts[0].c[0])}: brand-wise due</h3><div style="overflow-x:auto"><table><thead><tr><th>Brand</th><th>DSO</th><th>Previous Due</th><th>Todays Due</th><th>Recovery</th><th>Amount Left</th><th>Action</th></tr></thead><tbody>${parts.map(r=>{const dd=`data-rid="${r.rid}" data-bid="${r.bid}" data-did="${r.did||''}" data-list="${esc(r.list||'')}"`;return `<tr><td>${esc(r.c[1])}</td><td>${esc(r.c[2])}</td><td>${fAmt(r.c[3])}</td><td>${fAmt(r.c[4])}</td><td>${fAmt(r.c[5])}</td><td>${fAmt(r.c[6])}</td><td>${r.left>0.005?`<button data-act="crec" ${dd} data-left="${r.left}">Recovery</button> `:''}<button class="secondary" data-act="cdue" ${dd}>+ Due</button> <button class="secondary" data-act="cent" ${dd}>Entries / Delete</button> <button class="secondary" data-act="cedit" ${dd} data-shop="${esc(r.c[0])}" data-dso="${esc(r.c[2])}">Edit</button></td></tr>`}).join('')}</tbody></table></div><div class="form-actions"><button class="secondary" id="sbClose">Close</button></div></div>`;
+    box.innerHTML=`<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 10px">${esc(parts[0].c[0])}: brand-wise due</h3><div style="overflow-x:auto"><table><thead><tr><th>Brand</th><th>DSO</th><th>Previous Due</th><th>Todays Due</th><th>Recovery</th><th>Amount Left</th><th>Action</th></tr></thead><tbody>${parts.map(r=>{const dd=`data-rid="${r.rid}" data-bid="${r.bid}" data-did="${r.did||''}" data-list="${esc(r.list||'')}"`;return `<tr><td>${esc(r.c[1])}</td><td>${esc(r.c[2])}</td><td>${fAmt(r.c[3])}</td><td>${fAmt(r.c[4])}</td><td>${fAmt(r.c[5])}</td><td>${fAmt(r.c[6])}</td><td>${r.left>0.005?`<button data-act="crec" ${dd} data-left="${r.left}">Recovery</button> `:''}<button class="secondary" data-act="cdue" ${dd}>+ Due</button> <button class="secondary" data-act="cent" ${dd}>Entries / Delete</button> <button class="secondary" data-act="cedit" ${dd} data-shop="${esc(r.c[0])}" data-dso="${esc(r.c[2])}" data-brand="${esc(r.c[1])}">Edit</button></td></tr>`}).join('')}</tbody></table></div><div class="form-actions"><button class="secondary" id="sbClose">Close</button></div></div>`;
     box.onclick=async ev=>{
       if(ev.target.closest('#sbClose')){box.innerHTML='';return}
       const t=ev.target.closest('button[data-act]');if(!t)return;
@@ -1198,19 +1220,21 @@ async function creditPage(){
     const a=b.dataset.act,m=$('crMsg');m.innerHTML='';
     if(a==='cshop')return showShopBrands(b.dataset.k);
     if(a==='cedit'){
-      let ts,curS,curR;
+      let ts,curS,curR,curB='',single=false;
       if(b.dataset.k){const ps=SHOPPARTS[b.dataset.k];if(!ps)return;ts=ps.map(r=>({rid:r.rid,bid:r.bid,list:r.list||''}));curS=String(ps[0].c[0]||'');curR=[...new Set(ps.map(r=>r.dso))].filter(x=>x&&x!=='—').join(', ')}
-      else{ts=[{rid:b.dataset.rid,bid:b.dataset.bid,list:b.dataset.list||''}];curS=b.dataset.shop||'';curR=b.dataset.dso==='—'?'':(b.dataset.dso||'')}
+      else{ts=[{rid:b.dataset.rid,bid:b.dataset.bid,list:b.dataset.list||''}];curS=b.dataset.shop||'';curR=b.dataset.dso==='—'?'':(b.dataset.dso||'');curB=b.dataset.brand||'';single=true}
       const s1=prompt('Enterprise (shop) name. Changes only this credit report. Clear it to restore the original:',curS);if(s1===null)return;
       const r1=prompt('Responsible person name. Changes only this credit report. Clear it to restore the original:',curR);if(r1===null)return;
-      const sCh=s1.trim()!==curS,rCh=r1.trim()!==curR;
-      if(!sCh&&!rCh)return;
+      let b1=curB;
+      if(single){b1=prompt('Brand name. Changes only this credit report. Clear it to restore the original:',curB);if(b1===null)return}
+      const sCh=s1.trim()!==curS,rCh=r1.trim()!==curR,bCh=single&&b1.trim()!==curB;
+      if(!sCh&&!rCh&&!bCh)return;
       for(const t of ts){
         const old=OVR[t.rid+'|'+t.bid+'|'+t.list]||{};
-        const shop_name=sCh?(s1.trim()||null):(old.shop_name||null),resp_name=rCh?(r1.trim()||null):(old.resp_name||null);
+        const shop_name=sCh?(s1.trim()||null):(old.shop_name||null),resp_name=rCh?(r1.trim()||null):(old.resp_name||null),brand_name=bCh?(b1.trim()||null):(old.brand_name||null);
         let res;
-        if(!shop_name&&!resp_name)res=await db.from('credit_overrides').delete().eq('retailer_id',t.rid).eq('brand_id',t.bid).eq('list_name',t.list);
-        else res=await db.from('credit_overrides').upsert({retailer_id:t.rid,brand_id:t.bid,list_name:t.list,shop_name,resp_name},{onConflict:'retailer_id,brand_id,list_name'});
+        if(!shop_name&&!resp_name&&!brand_name)res=await db.from('credit_overrides').delete().eq('retailer_id',t.rid).eq('brand_id',t.bid).eq('list_name',t.list);
+        else{const row={retailer_id:t.rid,brand_id:t.bid,list_name:t.list,shop_name,resp_name};if(bCh||old.brand_name)row.brand_name=brand_name;res=await db.from('credit_overrides').upsert(row,{onConflict:'retailer_id,brand_id,list_name'})}
         if(res.error)return msg(m,cmErr(res.error));
       }
       await run();return true;
@@ -3388,6 +3412,15 @@ async function ntfyPush(title,message){
   try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:t,title,message,priority:4,tags:['bell'],click:location.href.split('#')[0]})});return r.ok}catch(e){return false}
 }
 async function dsoApprovalGate(d){return true}
+
+/* ---------- Light / Dark mode ---------- */
+(function(){
+  const root=document.documentElement;
+  const paint=()=>{const d=root.classList.contains('dark');['themeBtn','themeBtn2'].forEach(i=>{const b=document.getElementById(i);if(b)b.textContent=d?'☀ Light':'◐ Dark'});const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#ebdbc5':'#14243a'};
+  const flip=()=>{const d=root.classList.toggle('dark');try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}paint()};
+  ['themeBtn','themeBtn2'].forEach(i=>{const b=document.getElementById(i);if(b)b.onclick=flip});
+  paint();
+})();
 try{buildBrandFloat()}catch(e){}
 checkSession();
 </script>
