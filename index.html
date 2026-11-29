@@ -2703,6 +2703,23 @@ async function cashPage(){
   };
   $('csDate').onchange=load;
   $('csPrint').onclick=()=>{if(S)window.print()};
+  /* Move all hand-typed lines of the shown date to another date (for entries made on the wrong date) */
+  {const mb=document.createElement('button');mb.className='secondary';mb.id='csMove';mb.textContent='Move this date\'s entries to another date';$('csPrint').insertAdjacentElement('afterend',mb);
+   mb.onclick=async()=>{
+    if(!S)return;
+    if(!S.lines.length)return msg($('csMsg'),'This date has no hand-typed entries to move. (Collection lines that come from Sales Entry cannot be moved here; change the sale date in the entry itself.)');
+    const d0=new Date(S.day+'T00:00:00');d0.setDate(d0.getDate()-1);const dflt=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+    const to=(prompt('Move all '+S.lines.length+' hand-typed entries of '+S.day+' to which date? (YYYY-MM-DD)',dflt)||'').trim();
+    if(!to)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(to)||isNaN(new Date(to+'T00:00:00')))return msg($('csMsg'),'Date format must be YYYY-MM-DD, for example '+dflt+'.');
+    if(to===S.day)return msg($('csMsg'),'Choose a different date.');
+    if(!confirm('Move '+S.lines.length+' entries from '+S.day+' to '+to+'?'))return;
+    const from=S.day,r=await db.from('cash_lines').update({day:to}).eq('day',from);
+    if(r.error)return msg($('csMsg'),r.error.message);
+    $('csDate').value=from;await load();
+    $('csDate').value=to;await load();
+    msg($('csMsg'),'Moved. Now showing '+to+'.','success');
+   };}
   /* Share: as a picture (WhatsApp / Viber / WeChat from the phone's share menu) or as plain text */
   let pendImg=null;
   const txt=()=>{
