@@ -267,7 +267,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login"><h1>Sheba Distribution Sales &amp; Credit Management System</h1><p class="muted">Sign in to continue.</p><div id="loginMsg"></div><label>Login type</label><select id="loginType"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><input id="email" type="email" placeholder="Account email"><label>Password</label><input id="password" type="password" placeholder="Password"><button id="loginBtn">Continue</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><select id="dsoSelect"></select><button id="dsoContinueBtn">Continue as DSO</button><button id="backLoginBtn" class="secondary">Back</button></div><p class="muted" style="font-size:11px;margin-top:16px">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 26-Nov-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="dsoloc">◎ &nbsp; DSO Location</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><button data-page="cash">▤ &nbsp; Daily Cash Status</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 26-Nov-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><button data-page="cash">▤ &nbsp; Daily Cash Status</button><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -365,7 +365,7 @@ $('dsoContinueBtn').onclick=async()=>{
   await enterDso(d);
 };
 $('backLoginBtn').onclick=async()=>{await db.auth.signOut();store.del('dsoId');store.del('loggedDso');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
-$('logoutBtn').onclick=async()=>{stopLocTracking();stopApprovalWatch();currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
+$('logoutBtn').onclick=async()=>{currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
 const DSO_PAGES=['dashboard','sales','reports','sheet','credit','target','plan'];
 function showApp(mode='admin'){
   userMode=mode;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
@@ -373,12 +373,10 @@ function showApp(mode='admin'){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('hidden',(mode==='dso'&&!DSO_PAGES.includes(b.dataset.page))||(mode!=='dso'&&['target','plan'].includes(b.dataset.page))));
   $('sessionLabel').textContent=mode==='dso'?'DSO: '+(currentDso?.full_name||''):'Admin session';
   go(mode==='dso'?'sales':'dashboard');
-  if(mode==='dso')startLocTracking();else stopLocTracking();
-  if(mode==='admin')startApprovalWatch();else stopApprovalWatch();
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',dsoloc:'DSO Location',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status'};
-const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),dsoloc:()=>dsoLocPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage()};
+const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup'};
+const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage()};
 /* Automatic overdue warning: once a day, when a DSO opens the app, his own verbal + cheque dues older than 10 days are worked out
    (with the same code as the Credit & Cheque report) and he cannot use the app until he taps Seen. Nothing is stored at the Admin. */
 let _warnBusy=false;
@@ -410,7 +408,6 @@ async function dsoWarnGate(){
   }catch(e){if(ov)ov.remove()}
   finally{_warnBusy=false}
 }
-setInterval(()=>{dsoWarnGate()},600000);
 function go(p,arg){
   dsoWarnGate();
   if(userMode==='dso'&&!DSO_PAGES.includes(p))p='sales';
@@ -431,30 +428,6 @@ async function dashboard(){
   const wd=new Date(t0+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'});
   const row=(id,title)=>`<div class="dash-h">${title}</div><div class="cards cards5" id="${id}"></div>`;
   p.innerHTML=`<div class="hero"><div><div class="hero-h">${greet}, ${esc(who)}</div><div class="hero-s">${wd}, ${fmtDate(t0)} · ${isAdmin?'Distribution sales overview':'Your sales summary'}</div></div><div class="hero-a"><button onclick="go('sales')">＋ New sales entry</button><button class="ghost" onclick="go('reports')">Reports</button><button class="ghost" onclick="go('sheet')">Daily sales sheet</button></div></div>${row('todayStats','Today · '+fmtDate(t0))}${row('monthStats','This month · '+MON[Number(t0.slice(5,7))-1]+' '+t0.slice(0,4))}<div class="dgrid"><div class="panel"><h3>This month by brand</h3><div id="brandBars"><p class="muted">Loading…</p></div></div>${isAdmin?'<div class="panel"><h3>Top DSOs this month</h3><div id="dsoBars"><p class="muted">Loading…</p></div></div>':''}</div>${isAdmin?'<div class="chips" id="stats"></div>':''}`;
-  if(isAdmin){
-    p.querySelector('.hero').insertAdjacentHTML('afterend','<div class="panel" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>DSO login permission</b><div class="muted" id="apvTxt">Loading…</div></div><span id="apvLbl" style="font-weight:700"></span><button class="apvsw" id="apvSw" role="switch" aria-checked="false" title="Turn DSO login approval on / off" disabled><i></i></button></div>');
-    $('apvSw').closest('.panel').insertAdjacentHTML('afterend','<div class="panel" id="apvWinBox"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Login closed by time</b><div class="muted" id="apvWinTxt">Loading…</div></div><button class="apvsw" id="apvWinSw" role="switch" aria-checked="false" disabled><i></i></button></div><div class="form-grid" style="margin-top:12px;max-width:420px"><div><label>Closed from</label><input type="time" id="apvWinFrom" value="21:00"></div><div><label>Until</label><input type="time" id="apvWinTo" value="15:00"></div></div><div class="form-actions"><button id="apvWinSave" disabled>Save time</button></div></div>');
-    const winPaint=w=>{$('apvWinSw').classList.toggle('on',!!w.on);$('apvWinSw').setAttribute('aria-checked',w.on?'true':'false');$('apvWinFrom').value=w.from;$('apvWinTo').value=w.to;$('apvWinTxt').textContent=w.on?('ON: from '+w.from+' until '+w.to+' (next day if needed) DSOs cannot log in unless you tap Allow. Outside this time DSOs log in as the switch above says.'):'OFF: no time restriction.'};
-    const winSave=async on=>{const v=(on?'on':'off')+'|'+$('apvWinFrom').value+'|'+$('apvWinTo').value;const e=await setSetting(APVW_KEY,v);if(e){$('apvWinTxt').textContent='Could not save: '+e;return false}winPaint({on,from:$('apvWinFrom').value,to:$('apvWinTo').value});return true};
-    getApvWin().then(w=>{if(tok!==navToken||!$('apvWinSw'))return;if(!w.ok){$('apvWinTxt').textContent='Not set up yet. Run dso-login-approval-setup.sql in Supabase (SQL Editor), then reload.';return}winPaint(w);$('apvWinSw').disabled=false;$('apvWinSave').disabled=false;
-      $('apvWinSw').onclick=async()=>{const on=!$('apvWinSw').classList.contains('on');$('apvWinSw').disabled=true;await winSave(on);$('apvWinSw').disabled=false;if(on&&window.Notification&&Notification.permission==='default')Notification.requestPermission()};
-      $('apvWinSave').onclick=async()=>{const ok=await winSave($('apvWinSw').classList.contains('on'));if(ok)$('apvWinTxt').textContent+=' Saved.'};
-    });
-    const paint=on=>{$('apvSw').classList.toggle('on',!!on);$('apvSw').setAttribute('aria-checked',on?'true':'false');$('apvLbl').textContent=on?'ON':'OFF';$('apvTxt').textContent=on?'ON: every DSO login asks for your approval here (keep this app open). Approve or deny in the box that appears.':'OFF: all DSOs can log in freely.'};
-    getApv().then(v=>{if(tok!==navToken||!$('apvSw'))return;if(v===null){$('apvTxt').textContent='Not set up yet. Run dso-login-approval-setup.sql in Supabase (SQL Editor), then reload.';return}paint(v);$('apvSw').disabled=false;
-      $('apvSw').onclick=async()=>{const on=!$('apvSw').classList.contains('on');$('apvSw').disabled=true;const e=await setApv(on);$('apvSw').disabled=false;if(e){$('apvTxt').textContent='Could not save: '+e;return}paint(on);if(on&&window.Notification&&Notification.permission==='default')Notification.requestPermission()};
-    });
-  }
-  if(isAdmin){
-    $('apvSw').closest('.panel').insertAdjacentHTML('afterend','<div class="panel" id="ntfyBox"><button class="secondary" id="ntfyToggle" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center"><b>Phone notification (works when the phone is locked)</b><span id="ntfyArrow">Show ▾</span></button><div id="ntfyBody" style="display:none"><div class="muted" style="margin:10px 0 10px">1) Install the free <b>ntfy</b> app on your phone. 2) In it, subscribe to the secret topic below. 3) Press Save, then Send test. Every DSO login request will then ring on your phone; tap it to open this app and approve.</div><div class="form-grid"><div><label>Secret topic name</label><input id="ntfyTopic" placeholder="e.g. sheba-8k2x9q4mzt" autocomplete="off"></div></div><div class="form-actions"><button id="ntfySave">Save</button><button class="secondary" id="ntfyGen">Make a random topic</button><button class="secondary" id="ntfyTest">Send test</button></div><div id="ntfyMsg"></div></div></div>');
-    const nOpen=on=>{$('ntfyBody').style.display=on?'block':'none';$('ntfyArrow').textContent=on?'Hide ▴':'Show ▾';try{localStorage.setItem('ntfyOpen',on?'1':'0')}catch(e){}};
-    let nOn=false;try{nOn=localStorage.getItem('ntfyOpen')==='1'}catch(e){}
-    nOpen(nOn);$('ntfyToggle').onclick=()=>nOpen($('ntfyBody').style.display==='none');
-    getSetting('ntfy_topic').then(v=>{if(tok!==navToken||!$('ntfyTopic'))return;if(v===null){$('ntfyMsg').innerHTML='<div class="notice error">Run dso-login-approval-setup.sql in Supabase first.</div>';return}$('ntfyTopic').value=v});
-    $('ntfyGen').onclick=()=>{$('ntfyTopic').value='sheba-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8)};
-    $('ntfySave').onclick=async()=>{const v=$('ntfyTopic').value.trim().replace(/[^A-Za-z0-9_-]/g,'');$('ntfyTopic').value=v;const e=await setSetting('ntfy_topic',v);msg($('ntfyMsg'),e?'Could not save: '+e:'Saved. Subscribe to "'+v+'" in the ntfy app, then press Send test.',e?undefined:'success')};
-    $('ntfyTest').onclick=async()=>{const ok=await ntfyPush('Test from Sheba Sales','If you see this on your phone, DSO login requests will reach you.');msg($('ntfyMsg'),ok?'Test sent. Check your phone.':'Could not send. Save a topic name first and check the internet connection.',ok?'success':undefined)};
-  }
   p.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:14px"><h3>Top retailers of this month</h3><div class="tabs" id="retTabs" style="margin:0 0 12px"></div><div id="retBars"></div></div>');
   /* show / hide (drop-down) for the three dashboard panels; state is remembered */
   [...p.querySelectorAll('.panel')].filter(x=>/^(This month by brand|Top DSOs this month|Top retailers of this month)$/.test((x.querySelector(':scope>h3')||{}).textContent||'')).forEach(pn=>{
@@ -2758,6 +2731,31 @@ async function cashPage(){
 }
 
 
+/* ---------- Monthly Backup (Admin): every table is downloaded into one Excel file ---------- */
+async function backupPage(){
+  const p=$('page');
+  const T=['sales_entries','sales_items','retailers','dsos','brands','roads','products','dso_brands','dso_roads','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','app_settings'];
+  p.innerHTML=`<h1 class="page-title">Monthly Backup</h1><div class="sub">Download all your data into one Excel file. Do this on the 1st of every month and keep the file on your computer and Google Drive.</div><div class="panel"><div class="form-actions"><button id="bkRun">⬇ Download backup (Excel)</button></div><div id="bkMsg" style="margin-top:12px"></div><div id="bkList" class="muted" style="margin-top:8px;line-height:1.7"></div></div>`;
+  $('bkRun').onclick=async()=>{
+    if(!window.XLSX)return msg($('bkMsg'),'The Excel library could not load. Check the internet connection.');
+    const btn=$('bkRun');btn.disabled=true;const wb=XLSX.utils.book_new(),log=[];let tot=0;
+    for(const t of T){
+      $('bkMsg').innerHTML='<div class="notice">Reading '+t+'…</div>';
+      try{
+        let rows;
+        try{rows=await fetchAll(()=>db.from(t).select('*').order('id'))}catch(e){rows=await fetchAll(()=>db.from(t).select('*'))}
+        const flat=rows.map(r=>{const o={};for(const k in r){const v=r[k];o[k]=(v&&typeof v==='object')?JSON.stringify(v):v}return o});
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat.length?flat:[{}]),t.slice(0,31));
+        log.push('✓ '+t+': '+rows.length+' rows');tot+=rows.length;
+      }catch(e){log.push('✗ '+t+': skipped ('+(e.message||e)+')')}
+    }
+    XLSX.writeFile(wb,'Sheba-Backup-'+today()+'.xlsx');
+    $('bkList').innerHTML=log.map(esc).join('<br>');
+    $('bkMsg').innerHTML='<div class="notice success">Backup downloaded: '+tot+' rows in total. Keep this file safe.</div>';
+    btn.disabled=false;
+  };
+}
+
 /* ---------- Sub roads of the Target vs Achievement entry (from the weekly road plans). Add or rename places here. ---------- */
 /* 're' decides which road (name / report group / office on the Roads page) gets which list; Lohagara is checked first */
 const SUB_ROADS=[
@@ -3293,102 +3291,6 @@ function buildBrandFloat(){
 async function addBrandNames(){try{const {data}=await db.from('brands').select('name').eq('is_active',true);if(data&&data.length)buildBrandFloat(data.map(x=>x.name))}catch(e){}}
 
 
-/* ---------- DSO live location: while the DSO has the app open, the phone position is sent to Admin every few minutes ---------- */
-const LOC={timer:null,last:0,busy:false,vis:null,pill:null};
-const LOC_EVERY=3*60*1000;
-function locPill(txt,bad){
-  let p=LOC.pill;
-  if(!txt){if(p){p.remove();LOC.pill=null}return}
-  if(!p){p=document.createElement('div');p.className='noprint';p.style.cssText='position:fixed;left:10px;bottom:10px;z-index:50;max-width:80vw;padding:6px 12px;border-radius:99px;font:600 12px system-ui,sans-serif;box-shadow:0 2px 10px #0004';document.body.appendChild(p);LOC.pill=p}
-  p.style.background=bad?'#fee2e2':'#dcfce7';p.style.color=bad?'#991b1b':'#166534';p.textContent=txt;
-}
-async function locSend(force){
-  if(userMode!=='dso'||!currentDso||LOC.busy||document.hidden)return;
-  if(!navigator.geolocation)return locPill('This phone/browser has no location support',true);
-  if(!force&&Date.now()-LOC.last<LOC_EVERY-5000)return;
-  LOC.busy=true;
-  try{
-    const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:25000,maximumAge:30000}));
-    const r=await db.from('dso_locations').insert({dso_id:currentDso.id,lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),accuracy:Math.round(p.coords.accuracy||0)});
-    if(r.error)locPill(/relation|schema cache|does not exist/i.test(r.error.message||'')?'Location not saved: ask Admin to run dso-location-setup.sql':'Location not saved: '+r.error.message,true);
-    else{LOC.last=Date.now();locPill('📍 Location shared with Admin · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
-  }catch(e){
-    if(e&&e.code===1)locPill('Location is blocked. Allow location for this app so Admin can see your position.',true);
-    else locPill('Could not get location (turn on GPS). Will retry.',true);
-  }
-  LOC.busy=false;
-}
-function stopLocTracking(){
-  if(LOC.timer){clearInterval(LOC.timer);LOC.timer=null}
-  if(LOC.vis){document.removeEventListener('visibilitychange',LOC.vis);LOC.vis=null}
-  locPill('');
-}
-function startLocTracking(){
-  stopLocTracking();LOC.last=0;
-  LOC.timer=setInterval(()=>locSend(false),60000);
-  LOC.vis=()=>{if(!document.hidden)locSend(false)};
-  document.addEventListener('visibilitychange',LOC.vis);
-  locSend(true);
-}
-/* Admin page: map with each DSO's latest position and the day's trail */
-const loadLeaflet=()=>window.L?Promise.resolve():new Promise((ok,no)=>{
-  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
-  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the map. Check the internet connection.'));document.head.appendChild(sc);
-});
-async function dsoLocPage(){
-  const tok=navToken;
-  if(userMode!=='admin'){$('page').innerHTML='<div class="notice error">Only Admin can see DSO locations.</div>';return}
-  const dsos=await queryAll('dsos');if(tok!==navToken)return;
-  const DN=Object.fromEntries(dsos.map(x=>[x.id,x.full_name]));
-  const td=new Date(),ymd=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
-  $('page').innerHTML=`<h1 class="page-title">DSO Location</h1><div class="sub">Position of each DSO while their app is open (updates about every 3 minutes). A DSO whose app is closed or phone is locked shows the last known position and time.</div><div class="panel"><div class="form-grid"><div><label>Date</label><input type="date" id="dlDate" value="${ymd}"></div><div><label>Show trail of</label><select id="dlDso"><option value="">— latest position of everyone —</option>${dsos.filter(x=>x.is_active!==false).sort((a,b)=>String(a.full_name).localeCompare(String(b.full_name))).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('')}</select></div></div><div class="form-actions"><button id="dlRefresh">Refresh</button><button class="secondary" id="dlClean">Delete locations older than 30 days</button></div><div id="dlMsg"></div></div><div class="panel" style="margin-top:12px"><div id="dlMap" style="height:440px;border-radius:12px;overflow:hidden;background:#e5e7eb"></div></div><div class="panel" style="margin-top:12px"><div id="dlList"></div></div>`;
-  try{await loadLeaflet()}catch(e){return msg($('dlMsg'),e.message)}
-  if(tok!==navToken)return;
-  const map=L.map('dlMap').setView([22.3,91.8],8);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  let layer=L.layerGroup().addTo(map),first=true;
-  const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h '+(m%60)+' min ago':Math.floor(m/1440)+' day ago'};
-  const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  const color=t=>{const m=(Date.now()-new Date(t))/60000;return m<10?'#16a34a':m<60?'#f59e0b':'#6b7280'};
-  const load=async(keepView)=>{
-    const d=$('dlDate').value;if(!d)return;
-    const a=new Date(d+'T00:00:00'),b=new Date(a.getTime()+864e5);
-    let rows;
-    try{rows=await fetchAll(()=>db.from('dso_locations').select('*').gte('recorded_at',a.toISOString()).lt('recorded_at',b.toISOString()).order('recorded_at',{ascending:false}).order('id',{ascending:false}))}
-    catch(e){return msg($('dlMsg'),/relation|schema cache|does not exist/i.test(e.message||'')?'Location is not set up yet. Run dso-location-setup.sql in Supabase (SQL Editor), then reload.':(e.message||String(e)))}
-    if(tok!==navToken||!$('dlMap'))return;
-    $('dlMsg').innerHTML='';
-    const sel=$('dlDso').value,last=new Map(),cnt={};
-    rows.forEach(x=>{if(!last.has(x.dso_id))last.set(x.dso_id,x);cnt[x.dso_id]=(cnt[x.dso_id]||0)+1});
-    layer.clearLayers();const pts=[];
-    last.forEach((x,id)=>{
-      if(sel&&id!==sel)return;
-      const ll=[x.lat,x.lng];pts.push(ll);
-      L.circleMarker(ll,{radius:9,color:'#fff',weight:2,fillColor:color(x.recorded_at),fillOpacity:1}).addTo(layer).bindTooltip(esc(DN[id]||'—'),{permanent:true,direction:'top',offset:[0,-8]}).bindPopup(`<b>${esc(DN[id]||'—')}</b><br>${hm(x.recorded_at)} · ${ago(x.recorded_at)}<br>Accuracy ~${x.accuracy||'?'} m`);
-    });
-    if(sel){
-      const trail=rows.filter(x=>x.dso_id===sel).reverse().map(x=>[x.lat,x.lng]);
-      if(trail.length>1)L.polyline(trail,{color:'#2563eb',weight:4,opacity:.8}).addTo(layer);
-      trail.forEach((ll,i)=>{if(i<trail.length-1)L.circleMarker(ll,{radius:3,color:'#2563eb',weight:1,fillColor:'#fff',fillOpacity:1}).addTo(layer)});
-    }
-    if(pts.length&&(first||!keepView)){map.fitBounds(pts.length>1?pts:[pts[0],pts[0]],{padding:[40,40],maxZoom:16});first=false}
-    const list=[...last.entries()].filter(([id])=>!sel||id===sel).sort((p,q)=>String(q[1].recorded_at).localeCompare(String(p[1].recorded_at)));
-    const never=dsos.filter(x=>x.is_active!==false&&!last.has(x.id)&&!sel);
-    $('dlList').innerHTML=`<div class="table-wrap"><table><thead><tr><th>DSO</th><th>Last seen</th><th>Accuracy</th><th>Points</th><th></th></tr></thead><tbody>${list.map(([id,x])=>`<tr><td><b>${esc(DN[id]||'—')}</b></td><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color(x.recorded_at)};margin-right:6px"></span>${hm(x.recorded_at)} · ${ago(x.recorded_at)}</td><td>${x.accuracy?'~'+x.accuracy+' m':''}</td><td>${cnt[id]}</td><td><button class="secondary" data-trail="${id}">Trail</button> <a href="https://www.google.com/maps?q=${x.lat},${x.lng}" target="_blank" rel="noopener">Google Maps</a></td></tr>`).join('')}${never.map(x=>`<tr><td>${esc(x.full_name)}</td><td colspan="4" class="muted">No location on this date</td></tr>`).join('')}</tbody></table></div>`;
-  };
-  $('dlRefresh').onclick=()=>{first=true;load(false)};
-  $('dlDate').onchange=()=>{first=true;load(false)};
-  $('dlDso').onchange=()=>{first=true;load(false)};
-  $('dlList').onclick=e=>{const b=e.target.closest('button[data-trail]');if(!b)return;$('dlDso').value=b.dataset.trail;first=true;load(false)};
-  $('dlClean').onclick=async()=>{
-    if(!confirm('Delete every saved location older than 30 days?'))return;
-    const c=new Date(Date.now()-30*864e5).toISOString();
-    const r=await db.from('dso_locations').delete().lt('recorded_at',c).select('id');
-    msg($('dlMsg'),r.error?r.error.message:'Deleted '+(r.data||[]).length+' old location points.',r.error?undefined:'success');
-  };
-  await load(false);
-  const iv=setInterval(()=>{if(tok!==navToken||!$('dlMap')){clearInterval(iv);return}load(true)},60000);
-}
 /* ---------- DSO login approval (Admin switch on the Dashboard) ---------- */
 const APV_KEY='dso_login_approval';
 async function getApv(){try{const r=await db.from('app_settings').select('value').eq('key',APV_KEY).maybeSingle();if(r.error)return null;return !!r.data&&String(r.data.value)==='on'}catch(e){return null}}
@@ -3406,51 +3308,7 @@ async function ntfyPush(title,message){
   const t=await getSetting('ntfy_topic');if(!t)return false;
   try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:t,title,message,priority:4,tags:['bell'],click:location.href.split('#')[0]})});return r.ok}catch(e){return false}
 }
-/* DSO side: when the switch is ON, ask the Admin and wait for the answer */
-async function dsoApprovalGate(d){
-  let on;try{on=await getApv()}catch(e){on=false}
-  let timed=false;try{timed=inApvWin(await getApvWin(),await serverNow())}catch(e){}
-  if(timed)on=true;
-  if(!on){ntfyPush('DSO login',(d.full_name||'A DSO')+' logged in to the app.');return true} /* switch OFF: no approval, but you still get a phone notification */
-  const ins=await db.from('dso_login_requests').insert({dso_id:d.id}).select('id').single();
-  if(ins.error)return false;
-  ntfyPush('DSO login request',(d.full_name||'A DSO')+' wants to log in. Open the app and tap Allow.');
-  const id=ins.data.id,box=document.createElement('div');
-  box.style.cssText='position:fixed;inset:0;z-index:300;background:#0b1a33cc;display:flex;align-items:center;justify-content:center;padding:20px';
-  box.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px;max-width:340px;text-align:center"><div style="font-size:34px">⏳</div><b>'+(timed?'Login is closed at this time':'Waiting for Admin approval…')+'</b><p class="muted" style="margin:8px 0 14px">'+(timed?'A request was sent to the Admin. You can log in after the Admin taps Allow. Keep this screen open.':'A request was sent to the Admin. Keep this screen open.')+'</p><button class="secondary" id="apvCancel">Cancel</button></div>';
-  document.body.appendChild(box);
-  let stop=false;$('apvCancel').onclick=()=>{stop=true};
-  const t0=Date.now();let res=false;
-  while(!stop&&Date.now()-t0<150000){
-    await new Promise(k=>setTimeout(k,3000));
-    const r=await db.from('dso_login_requests').select('status').eq('id',id).maybeSingle();
-    if(r.data&&r.data.status==='approved'){res=true;break}
-    if(r.data&&r.data.status==='denied')break;
-  }
-  box.remove();return res;
-}
-/* Admin side: requests pop up while the Admin app is open */
-const APW={t:null,names:null,shown:new Set()};
-function stopApprovalWatch(){if(APW.t){clearInterval(APW.t);APW.t=null}const b=document.getElementById('apwBox');if(b)b.remove();APW.shown.clear()}
-function startApprovalWatch(){stopApprovalWatch();APW.t=setInterval(apwPoll,4000);apwPoll()}
-async function apwPoll(){
-  if(userMode!=='admin')return;
-  const r=await db.from('dso_login_requests').select('*').eq('status','pending').gte('created_at',new Date(Date.now()-150000).toISOString()).order('id');
-  if(r.error)return;
-  let box=document.getElementById('apwBox');
-  if(!box){box=document.createElement('div');box.id='apwBox';box.className='noprint';document.body.appendChild(box)}
-  const ids=new Set((r.data||[]).map(x=>String(x.id)));
-  [...box.children].forEach(c=>{if(!ids.has(c.dataset.id))c.remove()});
-  if(!APW.names)APW.names=Object.fromEntries(((await db.from('dsos').select('id,full_name')).data||[]).map(x=>[x.id,x.full_name]));
-  (r.data||[]).forEach(q=>{
-    if(box.querySelector('[data-id="'+q.id+'"]'))return;
-    const nm=APW.names[q.dso_id]||'A DSO',c=document.createElement('div');c.className='apwCard';c.dataset.id=q.id;
-    c.innerHTML='<b>DSO login request</b><div style="margin-bottom:10px"><b style="display:inline">'+esc(nm)+'</b> wants to log in.</div><button data-a="approved">Allow</button><button class="danger" data-a="denied">Deny</button>';
-    c.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;b.disabled=true;await db.from('dso_login_requests').update({status:b.dataset.a,decided_at:new Date().toISOString()}).eq('id',q.id);c.remove()};
-    box.appendChild(c);
-    if(!APW.shown.has(q.id)){APW.shown.add(q.id);try{if(window.Notification&&Notification.permission==='granted')new Notification('DSO login request',{body:nm+' wants to log in'});if(navigator.vibrate)navigator.vibrate(200)}catch(e){}}
-  });
-}
+async function dsoApprovalGate(d){return true}
 try{buildBrandFloat()}catch(e){}
 checkSession();
 </script>
