@@ -325,10 +325,23 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 
 .shcalc{margin-top:12px;font-size:12px}.shcalc .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.shcalc .ctt{font-weight:800;margin-bottom:4px}.shcalc .crow{display:flex;gap:6px;align-items:center;border-bottom:1px solid #888;padding:2px 0}.shcalc input{border:0!important;background:transparent!important;box-shadow:none!important;padding:3px 4px!important;font-size:12px!important;color:#000!important;min-width:0}.shcalc input.cn{flex:1}.shcalc input.ca{width:90px;text-align:right}.shcalc .ctot{font-weight:800;border-bottom:2px solid #000;justify-content:space-between;padding:4px}.shcalc .cx{border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 7px;line-height:20px;cursor:pointer}.shcalc .cadd{margin-top:6px;padding:4px 10px;font-size:12px}.shcalc .cok{margin-top:6px;color:#15803d;font-weight:700}.shcalc .cbad{margin-top:6px;color:#b91c1c;font-weight:700}@media(max-width:620px){.shcalc .cgrid{grid-template-columns:1fr}}@media print{.shcalc input::placeholder{color:transparent}}
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}
+/* ---------- Help panel ---------- */
+.help-overlay{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.help-card{background:#fff;color:#14243a;border-radius:14px;max-width:640px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.help-card h2{margin:0 0 4px;font-size:20px}
+.help-card .muted{color:#5b6b7d;font-size:13px}
+.help-card h3{margin:16px 0 6px;font-size:15px}
+.help-card ul{margin:0;padding-left:18px}
+.help-card li{margin:6px 0;line-height:1.5}
+.help-card .help-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.help-card .help-actions a,.help-card .help-actions button{display:inline-block;padding:10px 14px;border-radius:8px;border:1px solid #14243a;background:#14243a;color:#fff;text-decoration:none;font-weight:700;cursor:pointer;font-size:14px}
+.help-card .help-actions .secondary{background:#fff;color:#14243a}
+.help-close{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#5b6b7d}
+
 </style></head>
 <body>
-<div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-G · own-due-only collection</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p><p style="text-align:center;margin-top:10px"><button type="button" class="secondary" id="helpBtnLogin">? সাহায্য লাগবে?</button></p></div></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-H · help button</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="helpBtn" title="Help">? সাহায্য</button><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -427,7 +440,7 @@ $('dsoContinueBtn').onclick=async()=>{
   await enterDso(d);
 };
 $('backLoginBtn').onclick=async()=>{await db.auth.signOut();store.del('dsoId');store.del('loggedDso');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
-$('logoutBtn').onclick=async()=>{currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
+$('helpBtn').onclick=showHelp;const _hbL=$('helpBtnLogin');if(_hbL)_hbL.onclick=showHelp;$('logoutBtn').onclick=async()=>{currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
 const DSO_PAGES=['dashboard','sales','reports','sheet','credit','target','plan'];
 function showApp(mode='admin'){
   userMode=mode;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
@@ -734,6 +747,45 @@ async function creditPage(){
   const brandsIn=t=>{const names=Object.values(L.brand||{}).map(b=>b&&b.name).filter(Boolean),hit=[];String(t||'').replace(/[A-Za-z0-9]+/g,(w,i)=>{const n=names.find(x=>x.toLowerCase()===w.toLowerCase());if(n&&!hit.includes(n))hit.push(n);return w});return hit};
   const stripBrands=t=>{let o=String(t||'');brandsIn(o).forEach(n=>{o=o.replace(new RegExp('\\s*\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'')});return o.replace(/\s{2,}/g,' ').trim()};
   
+
+/* ---------- Help panel: common fixes + ask Muse ---------- */
+const HELP_VERSION='30-Nov-H';
+function showHelp(){
+  closeHelp();
+  const page=(window.__page||document.getElementById('topTitle')?.textContent||'').trim();
+  const role=userMode==='dso'?'DSO':'Admin';
+  const who=currentDso?('DSO: '+(currentDso.full_name||currentDso.name||'')):'';
+  const ov=document.createElement('div');
+  ov.className='help-overlay';ov.id='helpOverlay';
+  ov.innerHTML=`<div class="help-card"><button class="help-close" id="helpClose" title="Close">×</button>
+  <h2>সাহায্য — Sheba Sales</h2><div class="muted">সংস্করণ ${HELP_VERSION} · কোনো সমস্যা হলে নিচের সমাধানগুলো দেখুন, না হলে Muse কে জিজ্ঞেস করুন।</div>
+  <h3>সাধারণ সমস্যা ও সমাধান</h3><ul>
+  <li><b>লগইন হচ্ছে না:</b> ইমেইল আর পাসওয়ার্ড ঠিক আছে কিনা দেখুন। DSO হলে লগইনের পর নিজের নাম সিলেক্ট করুন। না হলে লগআউট করে আবার ঢুকুন।</li>
+  <li><b>বকেয়া দেখাচ্ছে না:</b> তারিখ, রোড আর ব্র্যান্ড ফিল্টার ঠিক আছে কিনা দেখুন। DSO শুধু নিজের নামের বকেয়াই দেখতে পায়।</li>
+  <li><b>রিকভারি সেভ হচ্ছে না:</b> অন্যের নামের বকেয়া তোলা যায় না — যার নামে বকেয়া, শুধু সে-ই তুলতে পারবে। নিজের ভাগের চেয়ে বেশি টাকাও তোলা যাবে না।</li>
+  <li><b>চেকের ভাগ দেখাচ্ছে না:</b> চেকের Responsible person এ "নাম ব্র্যান্ড-টাকা" ভাবে লেখা আছে কিনা দেখুন, যেমন: Jashim Vivo-50000 Hamid ZTE-20000।</li>
+  <li><b>ডেটা খালি দেখাচ্ছে:</b> নেট আছে কিনা দেখুন, লগআউট করে আবার লগইন করুন। ডেটা Supabase-এ থাকে, ফাইল বদলালে ডেটা যায় না।</li>
+  <li><b>প্রিন্ট / Excel হচ্ছে না:</b> পেজটা পুরো লোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</li>
+  </ul>
+  <h3>Muse কে জিজ্ঞেস করুন</h3>
+  <p style="margin:4px 0">নিচের বোতামে Muse অ্যাপ খুলবে — সেখানে সমস্যাটা লিখলেই উত্তর পাবেন। সমস্যার বিবরণ কপি করে নিলে আমি দ্রুত বুঝতে পারবো।</p>
+  <div class="help-actions">
+    <a href="https://muse.ai" target="_blank" rel="noopener">Muse কে জিজ্ঞেস করুন</a>
+    <button type="button" class="secondary" id="helpCopy">সমস্যার বিবরণ কপি করুন</button>
+    <button type="button" class="secondary" id="helpClose2">বন্ধ করুন</button>
+  </div><div class="muted" id="helpCopyMsg" style="margin-top:8px"></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target===ov)closeHelp()});
+  document.getElementById('helpClose').onclick=closeHelp;
+  document.getElementById('helpClose2').onclick=closeHelp;
+  document.getElementById('helpCopy').onclick=async()=>{
+    const txt=`Sheba Sales app, version ${HELP_VERSION}\nPage: ${page||'-'}\nRole: ${role} ${who}\nDate: ${today()}\nProblem: (এখানে সমস্যাটা লিখুন)`;
+    try{await navigator.clipboard.writeText(txt);document.getElementById('helpCopyMsg').textContent='কপি হয়েছে — Muse চ্যাটে পেস্ট করুন।';}
+    catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');document.getElementById('helpCopyMsg').textContent='কপি হয়েছে — Muse চ্যাটে পেস্ট করুন।';}catch(e2){document.getElementById('helpCopyMsg').textContent=txt;}ta.remove();}
+  };
+}
+function closeHelp(){const o=document.getElementById('helpOverlay');if(o)o.remove();}
+
 /* ---------- Cheque distribution by responsible person ----------
    One cheque can be for several dues / people, e.g. the Responsible-person
    text "Jashim Vivo-50000 Hamid ZTE-20000" means Jashim is responsible for
