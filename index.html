@@ -338,10 +338,101 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .help-card .help-actions .secondary{background:#fff;color:#14243a}
 .help-close{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#5b6b7d}
 
+/* ============================================================
+   Modern professional polish — 30-Nov-I (CSS only)
+   One radius, one shadow scale, one focus ring. Print untouched.
+   ============================================================ */
+:root{
+  --radius:16px; --radius-sm:10px;
+  --shadow-card:0 1px 2px rgba(16,24,40,.06),0 10px 28px -18px rgba(16,36,58,.45);
+  --shadow-pop:0 2px 4px rgba(16,24,40,.06),0 18px 36px -18px rgba(16,36,58,.5);
+  --ring:0 0 0 4px rgba(37,99,235,.16);
+}
+/* ---------- login page ---------- */
+.login-wrap{position:relative}
+.login-wrap:before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(600px 300px at 50% 18%,rgba(96,165,250,.35),transparent 70%)}
+.login.lg2{position:relative;border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 24px 60px -20px rgba(2,11,28,.75),0 0 0 1px rgba(255,255,255,.14)}
+.lg-top{padding:30px 28px 24px}
+.lg-logo{width:88px;height:88px;border-radius:24px;box-shadow:0 14px 28px -12px rgba(0,0,0,.5)}
+.lg2 .lg-top h1{font-size:25px}
+.lg-seg{margin:22px 28px 4px;border:1px solid #e6ebf3}
+.lg2 #loginMsg .notice,.lg2 #loginMsg .error{margin:14px 28px 0}
+.lg-f{border-radius:12px}
+.lg-go{transition:transform .15s,box-shadow .15s,filter .15s}
+.lg-go:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 16px 26px -12px #1d4ed8}
+.lg-go:active{transform:translateY(0)}
+#helpBtnLogin{margin-top:14px}
+/* ---------- app shell ---------- */
+.top{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 var(--line),0 8px 24px -18px rgba(16,36,58,.35)}
+.top strong{font-size:16px;letter-spacing:-.01em}
+.sidebar{border-right:1px solid rgba(255,255,255,.08)}
+.brand{padding:8px 12px 26px}
+.brand small{letter-spacing:.08em}
+.content{padding:28px 30px}
+.page-title{font-size:25px;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(1,13,39,.45)}
+.sub{font-size:13.5px}
+/* ---------- one card style ---------- */
+.card,.panel,.kcard,.ins{border-radius:var(--radius);border:1px solid #e6ebf3;box-shadow:var(--shadow-card)}
+.panel{padding:20px}
+.panel>h3{font-size:15.5px;letter-spacing:-.01em}
+.sec-h{font-size:15px;letter-spacing:-.01em;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sec-h .sec-n{width:26px;height:26px;font-size:13px}
+/* ---------- buttons & forms ---------- */
+button{border-radius:var(--radius-sm);transition:transform .14s,box-shadow .14s,background .14s,filter .14s}
+button:not(.secondary):not(.danger):not(.lg-eye):not(.help-close):not(.apvsw):hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 10px 20px -12px rgba(37,99,235,.7)}
+button.secondary:hover{background:#dfe8f8}
+input,select,textarea{border-radius:var(--radius-sm);border-color:#d5deea}
+input:focus,select:focus,textarea:focus{border-color:#2563eb;box-shadow:var(--ring)}
+label{letter-spacing:.02em}
+.form-actions{gap:10px;flex-wrap:wrap}
+.form-actions button{padding:11px 16px}
+/* ---------- tables (screen) ---------- */
+.table-wrap{border:1px solid #e6ebf3;border-radius:var(--radius);overflow:auto;background:#fff;box-shadow:var(--shadow-card)}
+.table-wrap table{min-width:560px}
+.table-wrap thead th{position:sticky;top:0;z-index:2;background:#f8fafd}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:#f5f8ff}
+th,td{padding:12px 12px}
+td{font-variant-numeric:tabular-nums}
+.actions button{border-radius:8px}
+/* ---------- dashboard cards ---------- */
+.kcard{transition:transform .15s,box-shadow .15s}
+.kcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-pop)}
+.cards,.cards5{gap:16px}
+.hero{box-shadow:0 20px 40px -20px rgba(13,42,96,.8)}
+/* ---------- reports: tidy ---------- */
+.rtypes{gap:12px}
+.rtypes button{min-height:64px;border-radius:14px;font-weight:700;box-shadow:var(--shadow-card)}
+.tabs{padding-bottom:14px;gap:8px}
+.tabs button{padding:9px 16px;box-shadow:var(--shadow-card)}
+.crsheet{box-shadow:var(--shadow-pop);margin-bottom:24px}
+.crsheet .cr-title{letter-spacing:-.01em}
+.toolbar{gap:12px}
+.notice,.error,.success{border-radius:12px;border-left:4px solid currentColor}
+.pill{font-weight:700;letter-spacing:.02em}
+.chips span{box-shadow:var(--shadow-card)}
+.dash-h{box-shadow:var(--shadow-card)}
+/* ---------- help panel polish ---------- */
+.help-card{border-radius:18px;box-shadow:0 24px 60px -18px rgba(2,11,28,.6)}
+.help-card h2{letter-spacing:-.01em}
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;animation:none!important}
+}
+@media(max-width:620px){
+  .content{padding:16px}
+  .panel{padding:16px}
+  .page-title{font-size:21px}
+}
+
 </style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p><p style="text-align:center;margin-top:10px"><button type="button" class="secondary" id="helpBtnLogin">? সাহায্য লাগবে?</button></p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-H · help button</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="helpBtn" title="Help">? সাহায্য</button><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-I · modern professional look</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="helpBtn" title="Help">? সাহায্য</button><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
