@@ -47,6 +47,7 @@ textarea{width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:9px
 .cs3>.panel{margin-top:0!important;padding:12px;min-width:0}
 .cs3 h3{font-size:14px}.cs3 table th:nth-child(2),.cs3 table td:nth-child(2){width:27%}.cs3 table th,.cs3 table td{padding:6px 5px}
 .cs3 input,.cs3 select{width:100%;min-width:0;padding:7px 8px;font-size:13px}
+.cs-bulk{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.cs-bulk summary{cursor:pointer;font-weight:700;color:#2563eb;font-size:13px}.cs-bulk textarea{width:100%;font:13px ui-monospace,Menlo,Consolas,monospace;border:1px solid #d8e0ec;border-radius:10px;padding:8px}
 .cs3 .table-wrap{overflow-x:auto}.cs3 table{width:100%;min-width:0!important;table-layout:fixed}.cs3 th:last-child,.cs3 td:last-child{width:64px}.cs3 button.secondary{padding:6px 7px;font-size:12px}
 @media(max-width:1100px){.cs3{grid-template-columns:1fr}}
 /* dashboard polish */
@@ -2668,7 +2669,7 @@ async function cashPage(){
   const cmpN=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
   const BANKS=['DBBL 5451','DBBL 1994','DBBL SPC','DBBL Sheba BS Cafe','DBBL CC Loan A/c','Dhaka Bank Telecom','Dhaka Bank Smile','One Bank Distribution','City Bank Telecom','City Bank Distribution','City Bank Oppo Dealer Finance','City Bank Vivo Dealer Finance','Brac Bank'];
   const EXPS=['Transportation','Market Expense (DSO)','Courier Charge','Top Pay (Oppo)','Top Pay (Realme)','Hire Purchase (Vivo BS)','Hire Purchase (SPC)','Sohoj Kisti (Samsung BS)','Sohoj Kisti (Honor BS)','Benli Elec. BD Ltd.','Best Tycoon Elec. BD Ltd.','Salextra BD Ltd.','Smart Technology Ltd (Honor)','Smart Hi Tech (Honor)'];
-  const DEPS=['Lohagara Office','Vivo BS','Oppo BS','Realme BS','Samsung BS','Honor BS','SPC','Sheba BS Cafe'];
+  const DEPS=['Lohagara Office','Sheba Brand Shop Cafe Oppo','Sheba Brand Shop Cafe Vivo','Sheba Brand Shop Cafe Realme','Sheba Brand Shop Cafe Samsung','Sheba Smartphone Cafe','Infinix Brand Shop Ctg','Sheba Brand Shop Cafe Honor'];
   const OTHER={bank:'Other bank (type name)',exp:'Other expense (type description)',dep:'Other depositor (type name)'};
   let S=null;
   const sum=(k)=>S.lines.filter(x=>x.kind===k).reduce((a,x)=>a+Number(x.amount||0),0);
@@ -2700,7 +2701,7 @@ async function cashPage(){
   };
   const sec=(kind,title,heads,cells,note)=>{
     const L=S.lines.filter(x=>x.kind===kind);
-    return `<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">${title}</h3>${note||''}<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${kind==='collection'?S.auto.map(x=>`<tr class="cs-auto"><td>${esc(x.dso)}</td><td>${esc(x.brand)}</td><td>${f(x.qty)}</td><td>${f(x.amt)}</td><td class="muted">from sales</td></tr>`).join(''):''}${L.map(x=>`<tr>${cells(x)}<td><button class="secondary" data-del="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table></div><div style="margin-top:8px"><button class="secondary" data-add="${kind}">+ Add row</button></div></div>`;
+    return `<div class="panel" style="margin-top:12px"><h3 style="margin:0 0 8px">${title}</h3>${note||''}<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${kind==='collection'?S.auto.map(x=>`<tr class="cs-auto"><td>${esc(x.dso)}</td><td>${esc(x.brand)}</td><td>${f(x.qty)}</td><td>${f(x.amt)}</td><td class="muted">from sales</td></tr>`).join(''):''}${L.map(x=>`<tr>${cells(x)}<td><button class="secondary" data-del="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table></div><div style="margin-top:8px"><button class="secondary" data-add="${kind}">+ Add row</button></div>${kind==='collection'?'':`<details class="cs-bulk"><summary>Paste many rows</summary><div class="muted" style="margin:6px 0">One line per row: <b>Name, Amount, Remarks</b> (remarks optional). Example: <i>Dhaka Bank, 250000</i></div><textarea data-bulk="${kind}" rows="6" placeholder="Dhaka Bank, 250000&#10;Water, 180&#10;Nihul Touch, 33600, ZTE Ref"></textarea><div style="margin-top:6px"><button class="secondary" data-bulkgo="${kind}">Add these rows</button></div></details>`}</div>`;
   };
   const edit=()=>{
     $('csEdit').innerHTML=
@@ -2803,6 +2804,25 @@ async function cashPage(){
   $('csPrev').onclick=async()=>{if(!S)return;S.manual=false;await db.from('cash_days').upsert({day:S.day,opening_manual:false,opening_cash:S.open,closing_cash:0});load()};
   $('csEdit').onclick=async e=>{
     const a=e.target.closest('button[data-add]'),d=e.target.closest('button[data-del]');
+    const bg=e.target.closest('button[data-bulkgo]');
+    if(bg&&S){
+      const kind=bg.dataset.bulkgo,ta=bg.closest('details').querySelector('textarea'),rows=[],bad=[];
+      for(const raw of String(ta.value).split(/\r?\n/)){
+        const ln=raw.trim();if(!ln)continue;
+        let m=ln.match(/^(.+?)\s*[\t,;|]\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:[\t,;|]\s*(.*))?$/);
+        if(!m)m=ln.match(/^(.+?)\s+([0-9][0-9,]*(?:\.[0-9]+)?)()$/);
+        if(!m){bad.push(ln);continue}
+        rows.push({day:S.day,kind,name:m[1].trim(),amount:Number(String(m[2]).replace(/,/g,'')),remarks:(m[3]||'').trim()||null});
+      }
+      if(bad.length)return msg($('csMsg'),'These lines could not be read (use Name, Amount, Remarks): '+bad.slice(0,3).join(' | ')+(bad.length>3?' …':''));
+      if(!rows.length)return msg($('csMsg'),'Paste at least one line first.');
+      if(!confirm('Add '+rows.length+' rows (total '+f(rows.reduce((s,x)=>s+x.amount,0))+') to '+S.day+'?'))return;
+      bg.disabled=true;
+      const r=await db.from('cash_lines').insert(rows).select();
+      bg.disabled=false;
+      if(r.error)return msg($('csMsg'),r.error.message);
+      (r.data||[]).forEach(x=>S.lines.push(x));edit();refresh();saveDay();msg($('csMsg'),rows.length+' rows added.','success');return;
+    }
     if(a){const r=await db.from('cash_lines').insert({day:S.day,kind:a.dataset.add}).select().limit(1);if(r.error)return msg($('csMsg'),r.error.message);S.lines.push(r.data[0]);edit();refresh();saveDay();return}
     if(d){if(!confirm('Delete this row?'))return;const r=await db.from('cash_lines').delete().eq('id',d.dataset.del);if(r.error)return msg($('csMsg'),r.error.message);S.lines=S.lines.filter(x=>String(x.id)!==d.dataset.del);edit();refresh();saveDay()}
   };
