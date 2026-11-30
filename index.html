@@ -731,6 +731,9 @@ async function creditPage(initKind){
   /* brand names written inside an opening cheque's "Responsible person" text (e.g. "Mukit Oppo-77530 Hamid ZTE-45550") */
   const brandsIn=t=>{const names=Object.values(L.brand||{}).map(b=>b&&b.name).filter(Boolean),hit=[];String(t||'').replace(/[A-Za-z0-9]+/g,(w,i)=>{const n=names.find(x=>x.toLowerCase()===w.toLowerCase());if(n&&!hit.includes(n))hit.push(n);return w});return hit};
   const stripBrands=t=>{let o=String(t||'');brandsIn(o).forEach(n=>{o=o.replace(new RegExp('\\s*\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'')});return o.replace(/\s{2,}/g,' ').trim()};
+  /* one cheque shared by several DSOs ("Mukit Oppo-77530 Hamid ZTE-45550") -> each DSO's own share */
+  const splitParts=t=>{const re=/([A-Za-z][A-Za-z0-9 .'\/&]*?)\s*-\s*(\d[\d,]*)/g,out=[];let m;while((m=re.exec(String(t||'')))){const a=Number(String(m[2]).replace(/,/g,''));if(a>0)out.push({person:stripBrands(m[1])||m[1].trim(),brand:brandsIn(m[1]).join(', '),amt:a})}return out};
+  const matchDso=nm=>{const d=dsos.find(d=>d.is_active!==false&&nameHit(nm,d.full_name));return d?d.full_name:'—'};
   async function buildCheque(D){
     const cq=await fetchAll(()=>db.from('cheques').select('*').order('id'));
     let rcs=[];try{rcs=await fetchAll(()=>db.from('cheque_recoveries').select('*').order('id'))}catch(e){throw new Error('cheque_recoveries does not exist')}
@@ -772,7 +775,7 @@ async function creditPage(initKind){
       const all=rl.reduce((a,r)=>a+Number(r.amount||0),0);
       if(amt-before<=0.005)return;
       /* cheques of one shop with the same receive date and payable date (different DSOs / brands) print as ONE line */
-      items.push({rid,bo:c.brand_override||'',so:c.shop_override||'',wo:c.who_override||'',key:rid?'S|'+rid+'|'+recd:'O|'+c.id,id:c.id,shop,who,dso,brand,road,recd,pd:c.payable_date||'',amt,open:amt-before,today,left:Math.max(0,amt-all),hasRec:rl.length>0,rem:c.remarks||''});
+      items.push({rt:c.resp_text||'',rid,bo:c.brand_override||'',so:c.shop_override||'',wo:c.who_override||'',key:rid?'S|'+rid+'|'+recd:'O|'+c.id,id:c.id,shop,who,dso,brand,road,recd,pd:c.payable_date||'',amt,open:amt-before,today,left:Math.max(0,amt-all),hasRec:rl.length>0,rem:c.remarks||''});
     });
     const grp=new Map();items.forEach(x=>{(grp.get(x.key)||grp.set(x.key,[]).get(x.key)).push(x)});
     const out=[];
@@ -790,7 +793,7 @@ async function creditPage(initKind){
       const uniq=a=>[...new Set(a.filter(Boolean))];
       const recDates=uniq(ms.map(x=>x.recd)).sort(),age=Math.max(...ms.map(x=>daysBetween(x.recd,D)));
       const pdOld=uniq(olds.map(x=>x.pd)).sort().map(dmy).join(', '),pdNew=uniq(news.map(x=>x.pd)).sort().map(dmy).join(', ');
-      out.push({rid:f.rid,rd:f.recd,pdr:f.pd,hl:isAdmin?(DSOM[$('crDso')?.value]?.full_name||''):((currentDso&&(currentDso.full_name||currentDso.name))||''),road:f.road,dso:[...new Set(nm.map(x=>x.dso))].join(', '),brand:[...new Set(ms.map(x=>x.brand))].join(', '),age,ids:ms.map(x=>x.id),lefts:ms.map(x=>x.left),left:sm('left'),hasRec:ms.some(x=>x.hasRec),rem,dm:ms.map(x=>({dso:x.dso,cr:x.open,co:x.today,lf:Math.max(0,x.open-x.today),pd:x.pd})),done:due<=0.005,
+      out.push({rid:f.rid,rd:f.recd,pdr:f.pd,hl:isAdmin?(DSOM[$('crDso')?.value]?.full_name||''):((currentDso&&(currentDso.full_name||currentDso.name))||''),road:f.road,dso:[...new Set(nm.map(x=>x.dso))].join(', '),brand:[...new Set(ms.map(x=>x.brand))].join(', '),age,ids:ms.map(x=>x.id),lefts:ms.map(x=>x.left),left:sm('left'),hasRec:ms.some(x=>x.hasRec),rem,dm:ms.flatMap(x=>{const lf=Math.max(0,x.open-x.today),pt=splitParts(x.wo||x.rt||'');if(pt.length<2)return [{dso:x.dso,brand:'',cr:x.open,co:x.today,lf,pd:x.pd}];const sm=pt.reduce((a,q)=>a+q.amt,0)||1;return pt.map(q=>({dso:matchDso(q.person),brand:q.brand,sp:1,cr:x.open*q.amt/sm,co:x.today*q.amt/sm,lf:lf*q.amt/sm,pd:x.pd}))}),done:due<=0.005,
         c:[(ms.find(x=>x.so)||{}).so||f.shop,(ms.find(x=>x.wo)||{}).wo||who,brandTxt,recDates.map(dmy).join(', '),olds.length?open:'',pdOld,news.length?newAmt:'',pdNew,today||'',due,age,rem]});
     });
     return {title:'Retailer Cheque Information List',cls:'cr-cheque',date:dmyFull(D),
@@ -941,9 +944,11 @@ async function creditPage(initKind){
         if(r.left>0.005){const pk=promKey(r.rid,r.bid,r.list);o.items.push({shop:r.c[0],brand:r.brand||'',type:'Verbal',amt:r.left,rid:r.rid,bid:r.bid,list:r.list||'',pd:(PROM&&PROM[pk])||''})}
       }));
       q.groups.forEach(g=>g.rows.forEach(r=>{
-        const per=new Map();
-        (r.dm||[]).forEach(x=>{const nm=x.dso||'—';let p=per.get(nm);if(!p){p={cr:0,co:0,lf:0,pds:new Set()};per.set(nm,p)}p.cr+=x.cr;p.co+=x.co;p.lf+=x.lf;if(x.lf>0.005&&x.pd)p.pds.add(x.pd)});
-        per.forEach((p,nm)=>{const o=get(nm);o.cr+=p.cr;o.co+=p.co;o.lf+=p.lf;o.q.cr+=p.cr;o.q.co+=p.co;o.q.lf+=p.lf;if(p.lf>0.005)o.items.push({shop:r.c[0],brand:r.brand||'',type:'Cheque',amt:p.lf,pd:[...p.pds].sort()[0]||''})});
+        const per=new Map(),me=(userMode==='dso'&&currentDso)?String(currentDso.full_name||currentDso.name||''):'';
+        (r.dm||[]).forEach(x=>{
+          if(x.sp&&me&&x.dso!==me)return;
+          const nm=x.dso||'—',kk=nm+'|'+(x.brand||'');let p=per.get(kk);if(!p){p={nm,brand:x.brand||'',cr:0,co:0,lf:0,pds:new Set()};per.set(kk,p)}p.cr+=x.cr;p.co+=x.co;p.lf+=x.lf;if(x.lf>0.005&&x.pd)p.pds.add(x.pd)});
+        per.forEach(p=>{const o=get(p.nm);o.cr+=p.cr;o.co+=p.co;o.lf+=p.lf;o.q.cr+=p.cr;o.q.co+=p.co;o.q.lf+=p.lf;if(p.lf>0.005)o.items.push({shop:r.c[0],brand:p.brand||r.brand||'',type:'Cheque',amt:p.lf,pd:[...p.pds].sort()[0]||''})});
       }));
     }finally{kind=k0;$('crView').value=v0;$('crMerge').value=g0}
     const list=[...gm.values()].filter(o=>o.cr>0.005||o.co>0.005||o.lf>0.005).sort((a,b)=>cmp(a.name,b.name));
