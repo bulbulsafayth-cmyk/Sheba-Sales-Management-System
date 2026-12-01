@@ -331,7 +331,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div id="loginBanner" class="login-banner hidden"><img data-banner alt=""></div><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-J</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="banner">🖼 &nbsp; Banner Images</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-K</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="banner">🖼 &nbsp; Banner Images</button><button data-page="password">🔑 &nbsp; Change Password</button><button data-page="dsr">📊 &nbsp; Daily Sales Report</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -431,7 +431,7 @@ $('dsoContinueBtn').onclick=async()=>{
 };
 $('backLoginBtn').onclick=async()=>{await db.auth.signOut();store.del('dsoId');store.del('loggedDso');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
 $('logoutBtn').onclick=async()=>{currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
-const DSO_PAGES=['dashboard','sales','reports','sheet','credit','target','plan'];
+const DSO_PAGES=['dashboard','sales','reports','sheet','credit','target','plan','dsr'];
 function showApp(mode='admin'){
   userMode=mode;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   if(!window._bfNames){window._bfNames=1;addBrandNames()}
@@ -440,8 +440,8 @@ function showApp(mode='admin'){
   go(mode==='dso'?'sales':'dashboard');
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup',banner:'Banner Images',password:'Change Password'};
-const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage(),banner:()=>bannerPage(),password:()=>passwordPage()};
+const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup',banner:'Banner Images',password:'Change Password',dsr:'Daily Sales Report'};
+const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage(),banner:()=>bannerPage(),password:()=>passwordPage(),dsr:()=>dsrPage()};
 /* Automatic overdue warning: once a day, when a DSO opens the app, his own verbal + cheque dues older than 10 days are worked out
    (with the same code as the Credit & Cheque report) and he cannot use the app until he taps Seen. Nothing is stored at the Admin. */
 let _warnBusy=false;
@@ -3157,6 +3157,113 @@ async function passwordPage(){
   };
   $('pwNew2').onkeydown=e=>{if(e.key==='Enter')$('pwSave').click()};
 }
+/* ---------- Daily Sales Report (DSO): auto-filled from the app's sales, shareable as a picture (Viber).
+   DSO sees only their own data; Admin picks a DSO to preview. ---------- */
+async function dsrPage(){
+  const p=$('page'),tok=navToken;
+  const isA=userMode==='admin';
+  const me=isA?null:currentDso;
+  p.innerHTML=`<h1 class="page-title">Daily Sales Report</h1><div class="sub">DSO-wise daily sales, filled in automatically from the app — share the picture on Viber.</div>
+  <div class="panel"><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <label>Date<br><input type="date" id="dsrDate" value="${today()}"></label>
+    ${isA?'<label>DSO<br><select id="dsrDso"></select></label>':`<label>DSO<br><input type="text" value="${esc(me?.full_name||'')}" disabled style="min-width:160px"></label>`}
+    <label>Brand<br><select id="dsrBrand"></select></label>
+    <label>Road<br><select id="dsrRoad"></select></label>
+    <button class="btn primary" id="dsrGen">Generate</button>
+  </div><div id="dsrMsg"></div></div>
+  <div id="dsrOut" style="margin-top:14px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="dsrImg">📷 Share picture</button></div>
+  <div id="dsrImgMsg"></div>`;
+  let brands=[],dsos=[],roads=[],prods=[];
+  try{
+    [brands,dsos,roads,prods]=await Promise.all([queryAll('brands'),queryAll('dsos'),queryAll('roads'),queryAll('products')]);
+  }catch(e){return msg($('dsrMsg'),'Could not load data: '+(e.message||e))}
+  if(tok!==navToken)return;
+  const BM=Object.fromEntries(brands.map(b=>[b.id,b.name]));
+  const RM=Object.fromEntries(roads.map(r=>[r.id,r.name]));
+  const DM=Object.fromEntries(dsos.map(d=>[d.id,d.full_name]));
+  const myB=isA?brands.filter(b=>b.is_active!==false):onlyMyBrands(brands);
+  const myR=isA?roads.filter(r=>r.is_active!==false):roads.filter(r=>r.is_active!==false&&(!me||!me.roadIds||!me.roadIds.length||me.roadIds.includes(r.id)));
+  if(isA)$('dsrDso').innerHTML=dsos.filter(d=>d.is_active!==false).map(d=>`<option value="${d.id}">${esc(d.full_name)}</option>`).join('');
+  $('dsrBrand').innerHTML=myB.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+  $('dsrRoad').innerHTML=myR.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  const fmtD=d=>{const[a,b,c]=d.split('-');return `${c}.${b}.${a.slice(2)}`};
+  const tk=n=>'Tk '+Number(n||0).toLocaleString('en-BD');
+  const gen=async()=>{
+    const date=$('dsrDate').value;
+    const dsoId=isA?$('dsrDso').value:(me?.id||'');
+    const brandId=$('dsrBrand').value,roadId=$('dsrRoad').value;
+    if(!date||!dsoId||!brandId||!roadId){$('dsrOut').innerHTML='';return msg($('dsrMsg'),'Pick a date, DSO, brand and road.')}
+    $('dsrMsg').innerHTML='<div class="notice">Loading…</div>';
+    const m1=date.slice(0,7)+'-01';
+    const qFor=(from,to)=>{let q=scopedReport().gte('sale_date',from).lte('sale_date',to).eq('brand_id',brandId).eq('road_id',roadId);if(isA)q=q.eq('dso_id',dsoId);return q};
+    try{
+      const [tRows0,mRows0]=await Promise.all([fetchAll(()=>qFor(date,date)),fetchAll(()=>qFor(m1,date))]);
+      if(tok!==navToken)return;
+      const tRows=tRows0.filter(x=>!isDueRow(x)),mRows=mRows0.filter(x=>!isDueRow(x));
+      const loadItems=async ids=>{const out=[];for(let i=0;i<ids.length;i+=100){const d=await fetchAll(()=>db.from('sales_items').select('sales_entry_id,product_id,quantity').in('sales_entry_id',ids.slice(i,i+100)));out.push(...(d||[]))}return out};
+      const [tItems,mItems]=await Promise.all([loadItems(tRows.map(x=>x.id)),loadItems(mRows.map(x=>x.id))]);
+      if(tok!==navToken)return;
+      const agg=items=>{const m={};items.forEach(it=>{m[it.product_id]=(m[it.product_id]||0)+Number(it.quantity||0)});return m};
+      const tQ=agg(tItems),mQ=agg(mItems);
+      const tVal=tRows.reduce((a,x)=>a+Number(x.net_sales||0),0),mVal=mRows.reduce((a,x)=>a+Number(x.net_sales||0),0);
+      const tTot=Object.values(tQ).reduce((a,b)=>a+b,0),mTot=Object.values(mQ).reduce((a,b)=>a+b,0);
+      const plist=prods.filter(x=>x.brand_id===brandId&&x.is_active!==false).sort((a,b)=>String(a.product_name).localeCompare(String(b.product_name),undefined,{numeric:true}));
+      const plabel=x=>{const v=variantOnce(x.product_name,x.model_code);return esc(x.product_name)+(v?' '+esc(v):'')};
+      const rows=q=>plist.map(x=>`<tr><td style="padding:5px 8px;border-bottom:1px solid #e6ebf2">${plabel(x)}</td><td style="padding:5px 8px;border-bottom:1px solid #e6ebf2;text-align:right;font-weight:700">${q[x.id]||0}</td></tr>`).join('');
+      const tot=t=>`<tr><td style="padding:6px 8px;font-weight:800">Total</td><td style="padding:6px 8px;text-align:right;font-weight:800">${t}</td></tr>`;
+      $('dsrMsg').innerHTML=(tRows.length||mRows.length)?'':`<div class="notice">No sales found for this date / brand / road — check the selections.</div>`;
+      $('dsrOut').innerHTML=`<div id="dsrCard" style="width:560px;max-width:100%;background:#fff;border:1px solid #dbe4ee;border-radius:14px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#16233a">
+      <div style="background:#0f4c81;color:#fff;padding:16px 20px"><div style="font-size:12px;letter-spacing:2px;opacity:.85">SHEBA DISTRIBUTION</div><div style="font-size:24px;font-weight:800;margin-top:2px">Daily Sales Report</div></div>
+      <div style="padding:16px 20px">
+      <table style="width:100%;border-collapse:collapse;font-size:15px"><tr><td style="padding:3px 0;color:#64748b">Date</td><td style="padding:3px 0;text-align:right;font-weight:700">${fmtD(date)}</td></tr>
+      <tr><td style="padding:3px 0;color:#64748b">DSO Name</td><td style="padding:3px 0;text-align:right;font-weight:700">${esc(DM[dsoId]||me?.full_name||'')}</td></tr>
+      <tr><td style="padding:3px 0;color:#64748b">Brand Name</td><td style="padding:3px 0;text-align:right;font-weight:700">${esc(BM[brandId]||'')}</td></tr>
+      <tr><td style="padding:3px 0;color:#64748b">Road</td><td style="padding:3px 0;text-align:right;font-weight:700">${esc(RM[roadId]||'')}</td></tr></table>
+      <table style="width:100%;border-collapse:separate;border-spacing:8px 8px;margin:10px -8px 4px"><tr>
+      <td style="background:#eef4fb;border-radius:10px;padding:10px;text-align:center;width:25%"><div style="font-size:12px;color:#64748b">Today Sales Qty</div><div style="font-size:18px;font-weight:800">${tTot}</div></td>
+      <td style="background:#eef4fb;border-radius:10px;padding:10px;text-align:center;width:25%"><div style="font-size:12px;color:#64748b">Sales Value</div><div style="font-size:18px;font-weight:800">${tk(tVal)}</div></td>
+      <td style="background:#eef4fb;border-radius:10px;padding:10px;text-align:center;width:25%"><div style="font-size:12px;color:#64748b">MTD Sales Qty</div><div style="font-size:18px;font-weight:800">${mTot}</div></td>
+      <td style="background:#eef4fb;border-radius:10px;padding:10px;text-align:center;width:25%"><div style="font-size:12px;color:#64748b">MTD Sales Value</div><div style="font-size:18px;font-weight:800">${tk(mVal)}</div></td>
+      </tr></table>
+      <div style="font-size:16px;font-weight:800;margin:12px 0 4px">Today's Sales — Product Details</div>
+      <table style="width:100%;border-collapse:collapse;font-size:15px">${rows(tQ)}${tot(tTot)}</table>
+      <div style="font-size:16px;font-weight:800;margin:14px 0 4px">MTD Sales — Product Details</div>
+      <table style="width:100%;border-collapse:collapse;font-size:15px">${rows(mQ)}${tot(mTot)}</table>
+      <div style="font-size:11px;color:#64748b;margin-top:14px">Generated from the Sheba Sales app</div>
+      </div></div>`;
+    }catch(e){if(tok===navToken)msg($('dsrMsg'),e.message||String(e))}
+  };
+  $('dsrGen').onclick=gen;
+  ['dsrDate','dsrBrand','dsrRoad'].forEach(id=>$(id).onchange=gen);
+  if(isA)$('dsrDso').onchange=gen;
+  let pend=null;
+  const sendImg=async file=>{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Daily Sales Report'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+    msg($('dsrImgMsg'),'The picture was saved on this device. Send it from Downloads or Gallery.','success');
+  };
+  $('dsrImg').onclick=async()=>{
+    const b=$('dsrImg');
+    if(pend){const fl=pend;pend=null;b.textContent='📷 Share picture';try{await sendImg(fl)}catch(e){if(!e||e.name!=='AbortError')msg($('dsrImgMsg'),'Could not share: '+(e.message||e))}return}
+    if(!$('dsrCard'))return msg($('dsrImgMsg'),'Generate the report first.');
+    b.disabled=true;b.textContent='Preparing…';$('dsrImgMsg').innerHTML='';
+    try{
+      await loadH2C();
+      const cv=await html2canvas($('dsrCard'),{scale:2,backgroundColor:'#ffffff',useCORS:true});
+      const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+      const dsoName=(isA?($('dsrDso').selectedOptions[0]?.textContent||'DSO'):(me?.full_name||'DSO')).replace(/\s+/g,'_');
+      const fl=new File([blob],'Daily_Sales_Report_'+$('dsrDate').value+'_'+dsoName+'.png',{type:'image/png'});
+      b.disabled=false;b.textContent='📷 Share picture';
+      try{await sendImg(fl)}catch(e){
+        if(e&&e.name==='NotAllowedError'){pend=fl;b.textContent='Picture ready - tap to share'}
+        else if(e&&e.name!=='AbortError')msg($('dsrImgMsg'),'Could not share: '+(e.message||e));
+      }
+    }catch(e){b.disabled=false;b.textContent='📷 Share picture';msg($('dsrImgMsg'),e.message||String(e))}
+  };
+  gen();
+}
+
 async function backupInner(){
   const p=$('page');
   const T=['brands','roads','dsos','retailers','products','dso_brands','dso_roads','sales_entries','sales_items','cheques','cheque_recoveries','credit_manual','credit_hidden','credit_overrides','opening_dues','dso_targets','cash_days','cash_lines','retailer_msg_log','dso_last_login','app_settings'];
