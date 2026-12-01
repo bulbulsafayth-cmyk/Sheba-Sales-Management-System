@@ -326,7 +326,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-G</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-H</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -922,6 +922,10 @@ async function creditPage(initKind){
     const A=cq.reduce((a,c)=>c.opening_as_of&&c.opening_as_of>a?c.opening_as_of:a,'');
     const ids=[...new Set(cq.filter(x=>x.sales_entry_id).map(x=>x.sales_entry_id))],ent={};
     for(let i=0;i<ids.length;i+=100){(await fetchAll(()=>scopedReport().in('id',ids.slice(i,i+100)))).forEach(x=>{ent[x.id]=x})}
+    /* 01-Dec-H: the sales_report view returns no DSO for these sales, so read
+       the sale's DSO straight from sales_entries (batched, same ids). A failed
+       read only loses this fallback — the report still renders. */
+    const saleDso={};try{for(let i=0;i<ids.length;i+=100){(await fetchAll(()=>db.from('sales_entries').select('id,dso_id').in('id',ids.slice(i,i+100)))).forEach(x=>{if(x.dso_id)saleDso[x.id]=x.dso_id})}}catch(e){}
     let RT={};try{RT=await needRet()}catch(e){}
     const md=vmode(),myName=(userMode==='dso'&&currentDso)?String(currentDso.full_name||currentDso.name||'').trim().toLowerCase():'';
     const rd=L.road[$('crRoad').value]?.name;
@@ -934,7 +938,7 @@ async function creditPage(initKind){
         const cr=roadOfRet(e.retailer_id,e.road);
         if(rd&&cr!==rd)return;
         if(A&&e.sale_date<=A){hidA.n++;hidA.amt+=Number(c.amount||0);return}
-        recd=c.recv_override||e.sale_date;shop=e.retailer||'—';road=cr;rid=e.retailer_id;dso=e.dso_name||(e.dso_id?DSOM[e.dso_id]?.full_name:'')||(c.dso_id?DSOM[c.dso_id]?.full_name:'')||'—';brand=e.brand||'';who=dso;
+        recd=c.recv_override||e.sale_date;shop=e.retailer||'—';road=cr;rid=e.retailer_id;dso=e.dso_name||(e.dso_id?DSOM[e.dso_id]?.full_name:'')||(c.dso_id?DSOM[c.dso_id]?.full_name:'')||(saleDso[c.sales_entry_id]?DSOM[saleDso[c.sales_entry_id]]?.full_name:'')||'—';brand=e.brand||'';who=dso;
       }else{
         /* opening cheques carry no brand or DSO link, so only the Admin sees them, and a brand/DSO filter hides them */
         /* DSO sees an opening cheque only when its Responsible-person text names them */
@@ -955,7 +959,7 @@ async function creditPage(initKind){
       const all=rl.reduce((a,r)=>a+Number(r.amount||0),0);
       if(amt-before<=0.005)return;
       /* cheques of one shop with the same receive date and payable date (different DSOs / brands) print as ONE line */
-      items.push({rt:c.resp_text||'',rid,bo:c.brand_override||'',so:c.shop_override||'',wo:c.who_override||'',key:rid?'S|'+rid+'|'+recd+'|'+(c.payable_date||''):'O|'+c.id,id:c.id,shop,who,dso,brand,road,recd,pd:c.payable_date||'',amt,open:amt-before,today,left:Math.max(0,amt-all),hasRec:rl.length>0,rem:c.remarks||'',raw:c,recs:rl});
+      items.push({rt:c.resp_text||((saleDso[c.sales_entry_id]&&DSOM[saleDso[c.sales_entry_id]]?.full_name)?DSOM[saleDso[c.sales_entry_id]].full_name+'-'+Math.round(amt):''),rid,bo:c.brand_override||'',so:c.shop_override||'',wo:c.who_override||'',key:rid?'S|'+rid+'|'+recd+'|'+(c.payable_date||''):'O|'+c.id,id:c.id,shop,who,dso,brand,road,recd,pd:c.payable_date||'',amt,open:amt-before,today,left:Math.max(0,amt-all),hasRec:rl.length>0,rem:c.remarks||'',raw:c,recs:rl});
     });
     const grp=new Map();items.forEach(x=>{(grp.get(x.key)||grp.set(x.key,[]).get(x.key)).push(x)});
     const out=[];
@@ -985,7 +989,7 @@ async function creditPage(initKind){
          the exact figures too. (The DSO Credit Status page was removed
          in 01-Dec-C.) */
       const dm = ms.flatMap(x=>{
-        const allocs = allocationsForCheque(x.raw||{amount:x.amt, resp_text:x.rt||x.who, dso_id:null}, allocByCheque, L.brand||{}, dsoListAll);
+        const allocs = allocationsForCheque(x.raw?{...x.raw,resp_text:x.raw.resp_text||x.rt||x.who}:{amount:x.amt, resp_text:x.rt||x.who, dso_id:null}, allocByCheque, L.brand||{}, dsoListAll);
         const recs = x.recs||[];
         const allTot = Math.max(0, Number(x.amt||0) - Number(x.left||0));
         const exact = new Map(); let restBefore=0, restToday=0, restAll=0;
