@@ -331,7 +331,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div id="loginBanner" class="login-banner hidden"><img data-banner alt=""></div><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-I</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="banner">🖼 &nbsp; Banner Images</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-J</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="banner">🖼 &nbsp; Banner Images</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -440,8 +440,8 @@ function showApp(mode='admin'){
   go(mode==='dso'?'sales':'dashboard');
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup',banner:'Banner Images'};
-const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage(),banner:()=>bannerPage()};
+const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup',banner:'Banner Images',password:'Change Password'};
+const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage(),banner:()=>bannerPage(),password:()=>passwordPage()};
 /* Automatic overdue warning: once a day, when a DSO opens the app, his own verbal + cheque dues older than 10 days are worked out
    (with the same code as the Credit & Cheque report) and he cannot use the app until he taps Seen. Nothing is stored at the Admin. */
 let _warnBusy=false;
@@ -3131,6 +3131,31 @@ async function backupPage(){
   };
   $('bkGo').onclick=go1;$('bkPw').onkeydown=e=>{if(e.key==='Enter'&&(has||!$('bkPw2')))go1()};
   if($('bkPw2'))$('bkPw2').onkeydown=e=>{if(e.key==='Enter')go1()};
+}
+/* ---------- change password (Admin only): sets the logged-in user's Supabase password
+   and signs out every other session, so a login saved elsewhere stops working. ---------- */
+async function passwordPage(){
+  if(userMode!=='admin'){go('dashboard');return}
+  const p=$('page');
+  p.innerHTML=`<h1 class="page-title">Change Password</h1><div class="sub">Change the password of the account you are logged in with (Admin). After changing, other devices and sessions are signed out.</div>
+  <div class="panel" style="max-width:420px"><div class="row"><label>New password<br><input type="password" id="pwNew" autocomplete="new-password" style="width:100%"></label></div>
+  <div class="row"><label>Confirm new password<br><input type="password" id="pwNew2" autocomplete="new-password" style="width:100%"></label></div>
+  <div class="row"><button class="btn primary" id="pwSave">Change password</button></div>
+  <div id="pwMsg"></div></div>`;
+  $('pwSave').onclick=async()=>{
+    const a=$('pwNew').value,b=$('pwNew2').value;
+    if(a.length<6)return msg($('pwMsg'),'Use at least 6 characters.');
+    if(a!==b)return msg($('pwMsg'),'The two passwords do not match.');
+    $('pwSave').disabled=true;$('pwMsg').innerHTML='';
+    try{
+      const r=await db.auth.updateUser({password:a});
+      if(r.error){$('pwSave').disabled=false;return msg($('pwMsg'),'Could not change password: '+(r.error.message||r.error))}
+      try{await db.auth.signOut({scope:'others'})}catch(e){}
+      $('pwNew').value='';$('pwNew2').value='';$('pwSave').disabled=false;
+      $('pwMsg').innerHTML='<div class="notice ok">Password changed. Other sessions have been signed out.</div>';
+    }catch(e){$('pwSave').disabled=false;msg($('pwMsg'),'Could not change password: '+(e.message||e))}
+  };
+  $('pwNew2').onkeydown=e=>{if(e.key==='Enter')$('pwSave').click()};
 }
 async function backupInner(){
   const p=$('page');
