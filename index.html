@@ -417,7 +417,7 @@ td{font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-N · per-person recovery attribution fix</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-O · one row per shop in the cheque list</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -965,7 +965,7 @@ async function creditPage(){
   const stripBrands=t=>{let o=String(t||'');brandsIn(o).forEach(n=>{o=o.replace(new RegExp('\\s*\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'')});return o.replace(/\s{2,}/g,' ').trim()};
   
 
-async function buildCheque(D){
+async function buildCheque(D, mergeShops=true){
     const cq=await fetchAll(()=>db.from('cheques').select('*').order('id'));
     let rcs=[];try{rcs=await fetchAll(()=>db.from('cheque_recoveries').select('*').order('id'))}catch(e){throw new Error('cheque_recoveries does not exist')}
     const rbyc={};rcs.forEach(x=>{(rbyc[x.cheque_id]=rbyc[x.cheque_id]||[]).push(x)});
@@ -1113,7 +1113,36 @@ async function buildCheque(D){
         expanded.push({...r, c, dso:o.person, brand:o.brand||r.brand, left:Math.round(o.left*100)/100, ids:o.ids, lefts:o.lefts, allocIds:o.allocIds, allocPerson:o.person, done:o.due<=0.005, _ms:ms});
       }
     }
-    const outSplit = expanded;
+    /* ---- One row per shop (30-Nov-O) ----
+       All cheques of one shop print as a single line: the Responsible
+       Person cell lists every DSO with their remaining balance
+       ("Hamidul Hoque-45000, Jashim Uddin Zia-20000"), and the amounts
+       are the shop's totals. Single-cheque shops stay as they are; rows
+       without a retailer are left alone. The Recovery / Undo / Remarks /
+       Edit / Delete buttons keep working: ids, lefts and allocIds are the
+       concatenation of the shop's lines. */
+    let outSplit = expanded;
+    if(mergeShops){
+      const byShop = new Map();
+      expanded.forEach(r=>{const k=r.rid?'S|'+r.rid:'O|'+(r.ids||[]).join(',');let o=byShop.get(k);if(!o){o=[];byShop.set(k,o)}o.push(r)});
+      outSplit = [];
+      byShop.forEach(rows=>{
+        if(rows.length===1){outSplit.push(rows[0]);return}
+        const f=rows[0], sm=i=>rows.reduce((a,x)=>a+Number(x.c[i]||0),0);
+        const per=new Map();
+        rows.forEach(x=>{const nm=x.c[1],due=Number(x.c[9]||0);if(due>0.005)per.set(nm,(per.get(nm)||0)+due)});
+        const who=per.size?[...per.entries()].map(([n,v])=>n+'-'+Math.round(v)).join(', '):[...new Set(rows.map(x=>x.c[1]))].join(', ');
+        const uniqTxt=(i,sep)=>[...new Set(rows.map(x=>String(x.c[i]||'').split(sep).map(s=>s.trim()).filter(Boolean)).flat())].join(sep);
+        const c=[...f.c];
+        c[1]=who; c[2]=uniqTxt(2,', '); c[3]=uniqTxt(3,', '); c[5]=uniqTxt(5,', '); c[7]=uniqTxt(7,', '); c[11]=uniqTxt(11,'; ');
+        c[4]=rows.some(x=>x.c[4]!=='')?Math.round(sm(4)*100)/100:'';
+        c[6]=rows.some(x=>x.c[6]!=='')?Math.round(sm(6)*100)/100:'';
+        c[8]=sm(8)?Math.round(sm(8)*100)/100:'';
+        c[9]=Math.round(sm(9)*100)/100;
+        c[10]=Math.max(...rows.map(x=>Number(x.c[10]||0)));
+        outSplit.push({...f, c, dso:[...per.keys()].join(', '), brand:c[2], left:Math.round(rows.reduce((a,x)=>a+Number(x.left||0),0)*100)/100, ids:rows.flatMap(x=>x.ids||[]), lefts:rows.flatMap(x=>x.lefts||[]), allocIds:rows.flatMap(x=>x.allocIds||[]), allocPerson:'', done:c[9]<=0.005, hasRec:rows.some(x=>x.hasRec), rem:c[11], _ms:rows.flatMap(x=>x._ms||[])});
+      });
+    }
     return {title:'Retailer Cheque Information List',cls:'cr-cheque',date:dmyFull(D),
       head:['Enterprise Name','Responsible Person','Brand Name','Cheque Receiving / Invoice Date','Opening Info (Cheque Amount)','Payable Date','Today Received (Cheque Amount)','Payable Date','Recovery Amount','Cheque Amount (Due)','Day Count','Remarks'],
       sum:[4,6,8,9],widths:[12,16,8,7,8,7,8,7,7,8,5,9],groups:groupRoad(outSplit,true,md),cheque:true,offices:md==='road',note:hidA.n?hidA.n+' sales-entry cheque'+(hidA.n>1?'s':'')+' (Tk '+Math.round(hidA.amt).toLocaleString('en-US')+') dated on or before '+dmy(A)+' are not listed: an opening cheque list as of '+dmy(A)+' was uploaded, and sales cheques up to that date are assumed to be inside it. If a cheque of this filter is missing from the opening upload, it will not show here.':''};
@@ -1218,7 +1247,7 @@ async function buildCheque(D){
     try{
       $('crView').value='road';$('crMerge').value='0';
       kind='credit';const c=await buildCredit(D);
-      kind='cheque';const q=await buildCheque(D);
+      kind='cheque';const q=await buildCheque(D,false);
       c.groups.forEach(g=>g.rows.forEach(r=>{if(r.left>0.005&&r.age>days)items.push({dso:r.dso||'—',shop:r.c[0],brand:r.brand||'',amt:r.left,days:r.age,type:'Verbal'})}));
       q.groups.forEach(g=>g.rows.forEach(r=>{if(r.left>0.005&&r.age>days)items.push({dso:r.dso||'—',shop:r.c[0],brand:r.brand||'',amt:r.left,days:r.age,type:'Cheque'})}));
     }finally{kind=k0;$('crView').value=v0;$('crMerge').value=g0}
