@@ -326,7 +326,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-D</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -996,7 +996,7 @@ async function creditPage(initKind){
         return raws.map((r,i)=>{
           const a = r.a;
           const nm = a.dso_id&&DSOM[a.dso_id] ? DSOM[a.dso_id].full_name : matchDso(a.person);
-          const o = {dso:nm, brand:a.brand||'', cr:openF[i], co:todayF[i], lf:leftF[i], pd:x.pd};
+          const o = {dso:nm, brand:a.brand||'', cr:openF[i], co:todayF[i], lf:leftF[i], pd:x.pd, cid:x.id, nw:x.recd===D?1:0};
           if(allocs.length>1) o.sp=1;
           return o;
         });
@@ -1007,8 +1007,26 @@ async function creditPage(initKind){
       const dmWho = [...dmPer.values()].map(o=>o.nm+'-'+Math.round(o.lf)).join(', ') || [...new Set(dm.map(x=>x.dso))].join(', ');
       const woTxt = (ms.find(x=>x.wo)||{}).wo;
       const whoTxt = woTxt ? rewriteWho(woTxt, due) : dmWho;
-      out.push({rid:f.rid,rd:f.recd,pdr:f.pd,hl:isAdmin?(DSOM[$('crDso')?.value]?.full_name||''):((currentDso&&(currentDso.full_name||currentDso.name))||''),road:f.road,dso:[...new Set(nm.map(x=>x.dso))].join(', '),brand:[...new Set(ms.map(x=>x.brand))].join(', '),age,ids:ms.map(x=>x.id),lefts:ms.map(x=>x.left),left:sm('left'),hasRec:ms.some(x=>x.hasRec),rem,dm,done:due<=0.005,
-        c:[(ms.find(x=>x.so)||{}).so||f.shop,whoTxt,brandTxt,recDates.map(dmy).join(', '),olds.length?open:'',pdOld,news.length?newAmt:'',pdNew,today||'',due,age,rem]});
+      /* ---- One DSO's own list (01-Dec-D) ----
+         When a DSO is picked in the filter (Admin) or a DSO is logged in,
+         the list shows only that DSO's part of each shop: the due column
+         is that DSO's own due, and a shop where the DSO has nothing due
+         is left out entirely (e.g. Mobile Gallery 2 for Hamid). With no
+         DSO picked, the full shop figures show as before. */
+      const focusName = isAdmin ? (DSOM[$('crDso')?.value]?.full_name||'') : ((currentDso&&(currentDso.full_name||currentDso.name))||'');
+      let fOpen=0, fNew=0, fToday=0, fDue=0, fLefts=null;
+      if(focusName){
+        const fdm = dm.filter(x=>x.dso===focusName);
+        fDue = fdm.reduce((a,x)=>a+Number(x.lf||0),0);
+        fToday = fdm.reduce((a,x)=>a+Number(x.co||0),0);
+        if(fDue<=0.005 && fToday<=0.005) return;
+        fOpen = fdm.filter(x=>!x.nw).reduce((a,x)=>a+Number(x.cr||0),0);
+        fNew = fdm.filter(x=>x.nw).reduce((a,x)=>a+Number(x.cr||0),0);
+        fLefts = ms.map(x=>fdm.filter(e=>e.cid===x.id).reduce((a,e)=>a+Number(e.lf||0),0));
+      }
+      const focusWho = focusName ? (fDue>0.005 ? focusName+'-'+Math.round(fDue) : focusName) : whoTxt;
+      out.push({rid:f.rid,rd:f.recd,pdr:f.pd,hl:isAdmin?(DSOM[$('crDso')?.value]?.full_name||''):((currentDso&&(currentDso.full_name||currentDso.name))||''),road:f.road,dso:[...new Set(nm.map(x=>x.dso))].join(', '),brand:[...new Set(ms.map(x=>x.brand))].join(', '),age,ids:ms.map(x=>x.id),lefts:focusName?fLefts:ms.map(x=>x.left),left:focusName?fDue:sm('left'),hasRec:ms.some(x=>x.hasRec),rem,dm,done:focusName?fDue<=0.005:due<=0.005,
+        c:[(ms.find(x=>x.so)||{}).so||f.shop,focusWho,brandTxt,recDates.map(dmy).join(', '),focusName?fOpen:(olds.length?open:''),pdOld,focusName?fNew:(news.length?newAmt:''),pdNew,focusName?(fToday||''):today||'',focusName?fDue:due,age,rem]});
     });
     return {title:'Retailer Cheque Information List',cls:'cr-cheque',date:dmyFull(D),
       head:['Enterprise Name','Responsible Person','Brand Name','Cheque Receiving / Invoice Date','Opening Info (Cheque Amount)','Payable Date','Today Received (Cheque Amount)','Payable Date','Recovery Amount','Cheque Amount (Due)','Day Count','Remarks'],
