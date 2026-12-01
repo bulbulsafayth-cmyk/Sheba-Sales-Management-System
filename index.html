@@ -432,7 +432,7 @@ td{font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p><p style="text-align:center;margin-top:10px"><button type="button" class="secondary" id="helpBtnLogin">? সাহায্য লাগবে?</button></p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-K · help-button scope fix</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="helpBtn" title="Help">? সাহায্য</button><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-L · DSO recovery statement</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="helpBtn" title="Help">? সাহায্য</button><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -532,7 +532,7 @@ $('dsoContinueBtn').onclick=async()=>{
 };
 $('backLoginBtn').onclick=async()=>{await db.auth.signOut();store.del('dsoId');store.del('loggedDso');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
 $('helpBtn').onclick=showHelp;const _hbL=$('helpBtnLogin');if(_hbL)_hbL.onclick=showHelp;$('logoutBtn').onclick=async()=>{currentDso=null;store.del('dsoId');store.del('loggedDso');await db.auth.signOut();$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('dsoStep').classList.add('hidden');$('authFields').classList.remove('hidden');$('loginMsg').innerHTML=''};
-const DSO_PAGES=['dashboard','sales','reports','sheet','credit','target','plan'];
+const DSO_PAGES=['dashboard','sales','reports','sheet','credit','recovery','target','plan'];
 function showApp(mode='admin'){
   userMode=mode;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   if(!window._bfNames){window._bfNames=1;addBrandNames()}
@@ -541,8 +541,8 @@ function showApp(mode='admin'){
   go(mode==='dso'?'sales':'dashboard');
 }
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup'};
-const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage()};
+const titles={tvall:'Target vs Achievement',dashboard:'Dashboard',brands:'Brand Management',roads:'Road Management',dsos:'DSO Management',retailers:'Retailer Management',products:'Product Management',sales:'Sales Entry',reports:'Sales Reports',sheet:'Daily Sales Sheet',credit:'Credit & Cheque Report',recovery:'DSO Recovery Statement',target:'Target vs Achievement',plan:'Road Plan',cash:'Daily Cash Status',backup:'Monthly Backup'};
+const pages={tvall:()=>tvAdminPage(),dashboard:()=>dashboard(),brands:()=>crudPage('brands'),roads:()=>crudPage('roads'),dsos:()=>crudPage('dsos'),retailers:()=>crudPage('retailers'),products:()=>productsPage(),sales:a=>salesPage(a),reports:()=>reportsPage(),sheet:()=>sheetPage(),credit:()=>creditPage(),recovery:()=>recoveryPage(),target:()=>targetPage(),plan:()=>roadPlanPage(),cash:()=>cashPage(),backup:()=>backupPage()};
 /* Automatic overdue warning: once a day, when a DSO opens the app, his own verbal + cheque dues older than 10 days are worked out
    (with the same code as the Credit & Cheque report) and he cannot use the app until he taps Seen. Nothing is stored at the Admin. */
 let _warnBusy=false;
@@ -579,7 +579,7 @@ function go(p,arg){
   if(userMode==='dso'&&!DSO_PAGES.includes(p))p='sales';
   if(userMode!=='dso'&&['target','plan'].includes(p))p='dashboard';
   currentPage=p;navToken++;
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===((p==='sheet'||p==='credit')?'reports':p)));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===((p==='sheet'||p==='credit'||p==='recovery')?'reports':p)));
   $('topTitle').textContent=titles[p];
   const tk=navToken,run=()=>{if(tk!==navToken)return;Promise.resolve(pages[p](arg)).catch(e=>{$('page').innerHTML=`<div class="notice error">${esc(e.message||e)}</div>`})};
   if(_ovP)_ovP.then(run,run);else run();
@@ -662,6 +662,100 @@ const dmyFull=d=>{const [y,m,dd]=String(d).split('-');return dd+'.'+m+'.'+y};
 const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const fAmt=n=>{n=Math.round(Number(n||0));return n?n.toLocaleString('en-US'):''};
 const loadH2C=()=>window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the image tool. Check the internet connection.'));document.head.appendChild(sc)});
+/* NOTE (30-Nov-L): these allocation helpers MUST stay top-level. salesPage, sheetPage and recoveryPage call them. In 30-Nov-K they were nested inside creditPage(), so those calls threw ReferenceError and silently fell back to whole-cheque handling. */
+/* ---------- Cheque distribution by responsible person ----------
+   One cheque can be for several dues / people, e.g. the Responsible-person
+   text "Jashim Vivo-50000 Hamid ZTE-20000" means Jashim is responsible for
+   Tk 50,000 (Vivo) and Hamid for Tk 20,000 (ZTE) of the same cheque.
+   Explicit allocations live in cheque_allocations; if that table is not
+   set up yet, the text above is parsed instead, so old cheques keep working. */
+let _ALLOC_CACHE = null;
+async function loadChequeAllocations(){
+  if(_ALLOC_CACHE) return _ALLOC_CACHE;
+  try{
+    const rows = await fetchAll(()=>db.from('cheque_allocations').select('*').order('id'));
+    _ALLOC_CACHE = rows || [];
+  }catch(e){ _ALLOC_CACHE = []; }
+  return _ALLOC_CACHE;
+}
+function allocMapByCheque(rows){
+  const m = new Map();
+  (rows||[]).forEach(x=>{ const k = x.cheque_id; if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  return m;
+}
+function parseRespAllocations(text, brandMap, dsoList){
+  /* brandMap: {id:{name}} ; dsoList: [{id, full_name}] */
+  const out = [];
+  const re = /([A-Za-z][A-Za-z0-9 .'\/&]*?)\s*-\s*(\d[\d,]*)/g;
+  let mm;
+  const brands = Object.values(brandMap||{}).map(b=>b && b.name).filter(Boolean);
+  while((mm = re.exec(String(text||'')))){
+    let name = String(mm[1]||'').trim();
+    const amt = Number(String(mm[2]||'').replace(/,/g,''));
+    if(!name || !(amt>0)) continue;
+    let brand = '', brand_id = null;
+    for(const b of brands){
+      const rx = new RegExp('(^|[^a-z0-9])' + String(b).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-z0-9]|$)','i');
+      if(rx.test(name)){
+        brand = b;
+        const ent = Object.entries(brandMap||{}).find(([,v])=>v && v.name===b);
+        if(ent) brand_id = ent[0];
+        name = name.replace(new RegExp('\\s*\\b'+String(b).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'').trim();
+        break;
+      }
+    }
+    if(!name) name = brand || '—';
+    let dso_id = null;
+    const hit = (dsoList||[]).find(d=>{ try{ return nameHit(name, d.full_name); }catch(e){ return String(d.full_name||'').toLowerCase().includes(name.toLowerCase()); } });
+    if(hit) dso_id = hit.id;
+    out.push({person:name, brand, brand_id, dso_id, amount:amt});
+  }
+  return out;
+}
+function allocationsForCheque(c, allocMap, brandMap, dsoList){
+  /* Returns [{person, brand, brand_id, dso_id, amount, allocation_id}] whose
+     amounts add up to the cheque amount. Never duplicates the cheque. */
+  const amt = Number(c.amount||0);
+  let list = [];
+  const saved = allocMap ? (allocMap.get(c.id)||[]) : [];
+  if(saved.length){
+    list = saved.map(x=>({person:x.responsible_name||x.person||'—', brand:x.brand_name||'', brand_id:x.brand_id||null, dso_id:x.dso_id||null, amount:Number(x.amount||0), allocation_id:x.id, retailer_id:x.retailer_id||null}));
+  } else {
+    const parsed = parseRespAllocations(c.resp_text||c.who_override||'', brandMap||{}, dsoList||[]);
+    if(parsed.length) list = parsed.map(x=>({...x, allocation_id:null}));
+  }
+  if(!list.length){
+    const who = (c.resp_text||'').trim();
+    const dso = (dsoList||[]).find(d=>d.id===c.dso_id);
+    list = [{person: who || (dso?dso.full_name:'—'), brand:'', brand_id:null, dso_id:c.dso_id||null, amount:amt, allocation_id:null}];
+  }
+  list = list.filter(x=>Number(x.amount||0)>0);
+  if(!list.length) list = [{person:'—', brand:'', brand_id:null, dso_id:null, amount:amt, allocation_id:null}];
+  const sum = list.reduce((a,x)=>a+Number(x.amount||0),0);
+  if(sum < amt - 0.005){
+    list.push({person:'Unallocated', brand:'', brand_id:null, dso_id:null, amount:Math.round((amt-sum)*100)/100, allocation_id:null});
+  } else if(sum > amt + 0.005){
+    const f = amt / sum;
+    list.forEach(x=>{ x.amount = Math.round(x.amount*f*100)/100; });
+  }
+  return list;
+}
+function splitChequeRecoveries(recs, allocs, chequeAmt){
+  /* recs: [{amount, recovered_on, allocation_id}] for one cheque.
+     Exact allocation_id matches are honoured first; the rest is shared
+     pro-rata by allocation amount. Returns per-allocation {before, today, all}
+     keyed by allocation index, using the report date in the caller. */
+  const n = allocs.length;
+  const res = allocs.map(()=>({before:0, today:0, all:0}));
+  let rest = [];
+  (recs||[]).forEach(r=>{
+    const idx = allocs.findIndex(a=>a.allocation_id && String(a.allocation_id)===String(r.allocation_id));
+    if(idx>=0){ res[idx].all += Number(r.amount||0); res[idx]._exact = true; }
+    else rest.push(r);
+  });
+  return {res, rest};
+}
+
 async function creditPage(){
   const tok=navToken,isAdmin=userMode==='admin';
   const SHARE_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
@@ -838,98 +932,6 @@ async function creditPage(){
   const brandsIn=t=>{const names=Object.values(L.brand||{}).map(b=>b&&b.name).filter(Boolean),hit=[];String(t||'').replace(/[A-Za-z0-9]+/g,(w,i)=>{const n=names.find(x=>x.toLowerCase()===w.toLowerCase());if(n&&!hit.includes(n))hit.push(n);return w});return hit};
   const stripBrands=t=>{let o=String(t||'');brandsIn(o).forEach(n=>{o=o.replace(new RegExp('\\s*\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'')});return o.replace(/\s{2,}/g,' ').trim()};
   
-/* ---------- Cheque distribution by responsible person ----------
-   One cheque can be for several dues / people, e.g. the Responsible-person
-   text "Jashim Vivo-50000 Hamid ZTE-20000" means Jashim is responsible for
-   Tk 50,000 (Vivo) and Hamid for Tk 20,000 (ZTE) of the same cheque.
-   Explicit allocations live in cheque_allocations; if that table is not
-   set up yet, the text above is parsed instead, so old cheques keep working. */
-let _ALLOC_CACHE = null;
-async function loadChequeAllocations(){
-  if(_ALLOC_CACHE) return _ALLOC_CACHE;
-  try{
-    const rows = await fetchAll(()=>db.from('cheque_allocations').select('*').order('id'));
-    _ALLOC_CACHE = rows || [];
-  }catch(e){ _ALLOC_CACHE = []; }
-  return _ALLOC_CACHE;
-}
-function allocMapByCheque(rows){
-  const m = new Map();
-  (rows||[]).forEach(x=>{ const k = x.cheque_id; if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
-  return m;
-}
-function parseRespAllocations(text, brandMap, dsoList){
-  /* brandMap: {id:{name}} ; dsoList: [{id, full_name}] */
-  const out = [];
-  const re = /([A-Za-z][A-Za-z0-9 .'\/&]*?)\s*-\s*(\d[\d,]*)/g;
-  let mm;
-  const brands = Object.values(brandMap||{}).map(b=>b && b.name).filter(Boolean);
-  while((mm = re.exec(String(text||'')))){
-    let name = String(mm[1]||'').trim();
-    const amt = Number(String(mm[2]||'').replace(/,/g,''));
-    if(!name || !(amt>0)) continue;
-    let brand = '', brand_id = null;
-    for(const b of brands){
-      const rx = new RegExp('(^|[^a-z0-9])' + String(b).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-z0-9]|$)','i');
-      if(rx.test(name)){
-        brand = b;
-        const ent = Object.entries(brandMap||{}).find(([,v])=>v && v.name===b);
-        if(ent) brand_id = ent[0];
-        name = name.replace(new RegExp('\\s*\\b'+String(b).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),'').trim();
-        break;
-      }
-    }
-    if(!name) name = brand || '—';
-    let dso_id = null;
-    const hit = (dsoList||[]).find(d=>{ try{ return nameHit(name, d.full_name); }catch(e){ return String(d.full_name||'').toLowerCase().includes(name.toLowerCase()); } });
-    if(hit) dso_id = hit.id;
-    out.push({person:name, brand, brand_id, dso_id, amount:amt});
-  }
-  return out;
-}
-function allocationsForCheque(c, allocMap, brandMap, dsoList){
-  /* Returns [{person, brand, brand_id, dso_id, amount, allocation_id}] whose
-     amounts add up to the cheque amount. Never duplicates the cheque. */
-  const amt = Number(c.amount||0);
-  let list = [];
-  const saved = allocMap ? (allocMap.get(c.id)||[]) : [];
-  if(saved.length){
-    list = saved.map(x=>({person:x.responsible_name||x.person||'—', brand:x.brand_name||'', brand_id:x.brand_id||null, dso_id:x.dso_id||null, amount:Number(x.amount||0), allocation_id:x.id, retailer_id:x.retailer_id||null}));
-  } else {
-    const parsed = parseRespAllocations(c.resp_text||c.who_override||'', brandMap||{}, dsoList||[]);
-    if(parsed.length) list = parsed.map(x=>({...x, allocation_id:null}));
-  }
-  if(!list.length){
-    const who = (c.resp_text||'').trim();
-    const dso = (dsoList||[]).find(d=>d.id===c.dso_id);
-    list = [{person: who || (dso?dso.full_name:'—'), brand:'', brand_id:null, dso_id:c.dso_id||null, amount:amt, allocation_id:null}];
-  }
-  list = list.filter(x=>Number(x.amount||0)>0);
-  if(!list.length) list = [{person:'—', brand:'', brand_id:null, dso_id:null, amount:amt, allocation_id:null}];
-  const sum = list.reduce((a,x)=>a+Number(x.amount||0),0);
-  if(sum < amt - 0.005){
-    list.push({person:'Unallocated', brand:'', brand_id:null, dso_id:null, amount:Math.round((amt-sum)*100)/100, allocation_id:null});
-  } else if(sum > amt + 0.005){
-    const f = amt / sum;
-    list.forEach(x=>{ x.amount = Math.round(x.amount*f*100)/100; });
-  }
-  return list;
-}
-function splitChequeRecoveries(recs, allocs, chequeAmt){
-  /* recs: [{amount, recovered_on, allocation_id}] for one cheque.
-     Exact allocation_id matches are honoured first; the rest is shared
-     pro-rata by allocation amount. Returns per-allocation {before, today, all}
-     keyed by allocation index, using the report date in the caller. */
-  const n = allocs.length;
-  const res = allocs.map(()=>({before:0, today:0, all:0}));
-  let rest = [];
-  (recs||[]).forEach(r=>{
-    const idx = allocs.findIndex(a=>a.allocation_id && String(a.allocation_id)===String(r.allocation_id));
-    if(idx>=0){ res[idx].all += Number(r.amount||0); res[idx]._exact = true; }
-    else rest.push(r);
-  });
-  return {res, rest};
-}
 
 async function buildCheque(D){
     const cq=await fetchAll(()=>db.from('cheques').select('*').order('id'));
@@ -1730,6 +1732,154 @@ async function buildCheque(D){
     run();
   };
   run();
+}
+
+/* ---------- DSO Recovery Statement (30-Nov-L): cheque recoveries + cash
+   collections per DSO, with possible mistakes flagged, so a recovery on the
+   wrong cheque can be spotted. Cheque money and cash are recorded separately
+   (a cheque recovery never puts money in a sales entry's received_amount),
+   so the two sections never overlap and the combined total counts nothing twice. */
+async function recoveryPage(){
+  const tok=navToken,isAdmin=userMode==='admin';
+  $('page').innerHTML=`<div class="noprint"><h1 class="page-title">DSO Recovery Statement</h1><div class="sub">Cheque recoveries and cash collections, per DSO — with possible mistakes flagged, so a recovery on the wrong cheque can be spotted. Cheque money and cash are kept separate: a cheque recovery is never cash, and cash collected is never a cheque recovery.</div><div class="panel"><div class="form-grid"><div><label>From date</label><input type="date" id="rcFrom"></div><div><label>To date</label><input type="date" id="rcTo"></div>${isAdmin?'<div><label>DSO</label><select id="rcDso"><option value="">All DSOs</option></select></div>':''}</div><div class="form-actions"><button id="rcRun">Generate</button><button class="secondary" id="rcPrint">Print / PDF</button><button class="secondary" id="rcXlsx">Excel</button><button class="secondary" id="rcBack">← Reports</button></div><div id="rcMsg"></div></div></div><div id="rcOut"></div>`;
+  $('rcFrom').value=today().slice(0,8)+'01';$('rcTo').value=today();
+  let DSOM={};
+  if(currentDso)DSOM[currentDso.id]=currentDso;
+  const dsoName=id=>id?(DSOM[id]?.full_name||('DSO '+id)):'— (not recorded)';
+  let last=null;
+  const run=async()=>{
+    const from=$('rcFrom').value,to=$('rcTo').value;
+    if(!from||!to||from>to)return msg($('rcMsg'),'Please choose a valid date range.');
+    if(userMode==='dso'&&!currentDso)return msg($('rcMsg'),'DSO session not found. Please log in again.');
+    const dsoF=isAdmin?($('rcDso')?.value||''):String(currentDso.id);
+    $('rcMsg').innerHTML='<div class="notice">Loading…</div>';$('rcOut').innerHTML='';last=null;
+    let cq,rcs,rets,brands,allocRows,cashRows;
+    try{
+      [cq,rcs,rets,brands,allocRows]=await Promise.all([
+        fetchAll(()=>db.from('cheques').select('*').order('id')),
+        fetchAll(()=>db.from('cheque_recoveries').select('*').order('recovered_on').order('id')),
+        queryAll('retailers').catch(()=>[]),
+        queryAll('brands').catch(()=>[]),
+        loadChequeAllocations()
+      ]);
+      cashRows=await fetchAll(()=>{let q=scopedReport().gte('sale_date',from).lte('sale_date',to).order('sale_date').order('id');if(isAdmin&&dsoF)q=q.eq('dso_id',dsoF);return q});
+    }catch(e){if(tok===navToken)msg($('rcMsg'),'Could not load recoveries: '+(e.message||e));return}
+    if(tok!==navToken)return;
+    const RT=by1(rets||[]),BRANDMAP=Object.fromEntries((brands||[]).map(x=>[x.id,x])),dsoList=Object.values(DSOM);
+    const CHQ=by1(cq||[]);
+    const recTot={};(rcs||[]).forEach(r=>{recTot[r.cheque_id]=(recTot[r.cheque_id]||0)+Number(r.amount||0)});
+    const allocBy=allocMapByCheque(allocRows||[]);
+    const allocCache={};
+    const allocsOf=c=>{if(!allocCache[c.id])allocCache[c.id]=allocationsForCheque(c,allocBy,BRANDMAP,dsoList);return allocCache[c.id]};
+    /* ---- Section 1: cheque recoveries in the range ---- */
+    let chq=(rcs||[]).filter(r=>r.recovered_on>=from&&r.recovered_on<=to);
+    if(dsoF)chq=chq.filter(r=>String(r.entry_dso_id||'')===String(dsoF));
+    const dupKey=r=>r.cheque_id+'|'+Number(r.amount||0)+'|'+r.recovered_on;
+    const dupCount={};chq.forEach(r=>{const k=dupKey(r);dupCount[k]=(dupCount[k]||0)+1});
+    const rows=chq.map(r=>{
+      const c=CHQ[r.cheque_id]||null,amt=Number(r.amount||0),f=[];
+      if(!c)f.push('Cheque not found (id '+r.cheque_id+')');
+      else{
+        const resp=String(c.resp_text||'').trim();
+        const saved=(allocBy.get(c.id)||[]);
+        const hasAllocData=saved.length>0||parseRespAllocations(resp,BRANDMAP,dsoList).length>0;
+        if(!resp&&!saved.length)f.push('No responsible person on the cheque');
+        if(!r.entry_dso_id)f.push('No collector recorded');
+        if(r.entry_dso_id){
+          const collName=DSOM[r.entry_dso_id]?.full_name||'';
+          const al=allocsOf(c).filter(a=>a.person!=='Unallocated');
+          /* match by DSO id, or by name either way round: the resp text often
+             has a short form ("Hamid") while the DSO record has the full name
+             ("Hamidul Hoque"), and nameHit alone only matches full-name words. */
+          const mine=al.find(a=>String(a.dso_id||'')===String(r.entry_dso_id))||(collName?al.find(a=>a.person&&a.person!=='—'&&(nameHit(a.person,collName)||nameHit(collName,a.person))):null);
+          if(!mine)f.push('Collector is not among the responsible persons (wrong cheque?)');
+          else if(hasAllocData&&amt>Number(mine.amount||0)+0.005)f.push('More than the collector\u2019s own share ('+fAmt(mine.amount)+')');
+        }
+      }
+      if(dupCount[dupKey(r)]>1)f.push('Possible duplicate — same cheque, amount and date appears '+dupCount[dupKey(r)]+' times');
+      return {date:r.recovered_on,collector:r.entry_dso_id||'',collectorName:dsoName(r.entry_dso_id),retailer:c?((RT[c.retailer_id]?.name)||'—'):'—',chequeId:r.cheque_id,chequeAmt:c?Number(c.amount||0):null,resp:c?(c.resp_text||'—'):'—',amt,left:c?Math.max(0,Number(c.amount||0)-(recTot[c.id]||0)):null,flags:f};
+    });
+    /* ---- Section 2: cash collections — collection-only sales entries (item_count 0).
+       A normal sale's received_amount is payment for that sale, not a collection, so it is not here.
+       A cheque recovery never adds to received_amount, so the two sections never overlap. ---- */
+    const mb=myBrandIds();
+    let cash=(cashRows||[]).filter(x=>isDueRow(x)&&Number(x.received_amount||0)>0.005);
+    if(mb)cash=cash.filter(x=>mb.includes(x.brand_id));
+    const cashRows2=cash.map(x=>({date:x.sale_date,dso:x.dso_id||'',dsoName:x.dso_name||dsoName(x.dso_id),retailer:x.retailer||'—',brand:x.brand||'—',amt:Number(x.received_amount||0)}));
+    const groupByKey=(arr,key)=>{const m=new Map();arr.forEach(x=>{const k=key(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.entries()].sort((a,b)=>cmpTxt(a[0],b[0]))};
+    const chqTot=rows.reduce((a,x)=>a+x.amt,0),cashTot=cashRows2.reduce((a,x)=>a+x.amt,0);
+    const flags=rows.filter(x=>x.flags.length);
+    last={from,to,rows,cash:cashRows2,flags,chqTot,cashTot};
+    $('rcMsg').innerHTML='';
+    if(!rows.length&&!cashRows2.length){$('rcOut').innerHTML='<div class="notice">No cheque recoveries or cash collections in this range.</div>';return}
+    let html='';
+    if(flags.length){
+      html+=`<div class="panel" style="border-left:4px solid #b42318;margin-bottom:16px"><h3 style="margin:0 0 4px;color:#b42318">⚠️ Possible mistakes — ${flags.length}</h3><div class="muted" style="margin-bottom:10px">Check these against the cheque book. A recovery on the wrong cheque shows as “Collector is not among the responsible persons”.</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Collector</th><th>Retailer</th><th>Cheque</th><th>Amount</th><th>Problem</th></tr></thead><tbody>${flags.map(x=>`<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.collectorName)}</td><td>${esc(x.retailer)}</td><td>#${esc(x.chequeId)}</td><td>${money(x.amt)}</td><td>${esc(x.flags.join('; '))}</td></tr>`).join('')}</tbody></table></div></div>`;
+    }else{
+      html+=`<div class="notice success">No mistakes found in this range — every recovery's collector is among the cheque's responsible persons, no recovery is more than the collector's own share, and there are no duplicates.</div>`;
+    }
+    const chqGroups=groupByKey(rows,x=>x.collectorName);
+    html+=`<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Cheque recoveries <span class="muted" style="font-weight:500;font-size:13px">· ${rows.length} ${rows.length===1?'recovery':'recoveries'} · ${money(chqTot)}</span></h3><div class="muted" style="margin:0 0 10px">Recovered on a cheque in this range. “Cheque due left” is the cheque amount minus all recoveries on it so far.</div>`;
+    if(rows.length){
+      html+=`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Collector</th><th>Retailer</th><th>Cheque</th><th>Responsible persons</th><th>Recovery</th><th>Cheque due left</th><th>Check</th></tr></thead><tbody>`;
+      chqGroups.forEach(([name,list])=>{
+        list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+        list.forEach(x=>{html+=`<tr${x.flags.length?' style="background:#fff7f7"':''}><td>${esc(fmtDate(x.date))}</td><td>${esc(x.collectorName)}</td><td>${esc(x.retailer)}</td><td>#${esc(x.chequeId)} · ${x.chequeAmt==null?'—':money(x.chequeAmt)}</td><td>${esc(x.resp)}</td><td>${money(x.amt)}</td><td>${x.left==null?'—':money(x.left)}</td><td>${x.flags.length?'⚠️ '+esc(x.flags.join('; ')):''}</td></tr>`});
+        html+=`<tr style="${GT}"><td colspan="5">Subtotal — ${esc(name)}</td><td>${money(list.reduce((a,x)=>a+x.amt,0))}</td><td></td><td></td></tr>`;
+      });
+      html+=`<tr style="${GT}"><td colspan="5">Total cheque recovery</td><td>${money(chqTot)}</td><td></td><td></td></tr></tbody></table></div>`;
+    }else html+='<div class="empty">No cheque recoveries in this range.</div>';
+    html+='</div>';
+    const cashGroups=groupByKey(cashRows2,x=>x.dsoName);
+    html+=`<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Cash collections <span class="muted" style="font-weight:500;font-size:13px">· ${cashRows2.length} ${cashRows2.length===1?'collection':'collections'} · ${money(cashTot)}</span></h3><div class="muted" style="margin:0 0 10px">Cash collected against verbal due (collection-only entries). A normal sale's payment is not here — only money collected against an old due.</div>`;
+    if(cashRows2.length){
+      html+=`<div class="table-wrap"><table><thead><tr><th>Date</th><th>DSO</th><th>Retailer</th><th>Brand</th><th>Cash collected</th></tr></thead><tbody>`;
+      cashGroups.forEach(([name,list])=>{
+        list.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+        list.forEach(x=>{html+=`<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.dsoName)}</td><td>${esc(x.retailer)}</td><td>${esc(x.brand)}</td><td>${money(x.amt)}</td></tr>`});
+        html+=`<tr style="${GT}"><td colspan="4">Subtotal — ${esc(name)}</td><td>${money(list.reduce((a,x)=>a+x.amt,0))}</td></tr>`;
+      });
+      html+=`<tr style="${GT}"><td colspan="4">Total cash collected</td><td>${money(cashTot)}</td></tr></tbody></table></div>`;
+    }else html+='<div class="empty">No cash collections in this range.</div>';
+    html+='</div>';
+    html+=`<div class="panel"><h3 style="margin:0 0 4px">Total recovery — ${esc(fmtDate(from))} to ${esc(fmtDate(to))}</h3><div>Cheque ${money(chqTot)} + Cash ${money(cashTot)} = <b>${money(chqTot+cashTot)}</b></div><div class="muted" style="margin-top:6px">Cheque money is recorded only as a cheque recovery and cash only as a cash collection — the two never overlap, so nothing is counted twice.</div></div>`;
+    $('rcOut').innerHTML=html;
+  };
+  $('rcRun').onclick=run;
+  $('rcPrint').onclick=()=>{if(!last)return msg($('rcMsg'),'Generate the report first.');window.print()};
+  $('rcXlsx').onclick=()=>{
+    if(!last)return msg($('rcMsg'),'Generate the report first.');
+    if(!window.XLSX)return alert('The Excel library could not load. Check the internet connection.');
+    const a=[['DSO Recovery Statement'],['From: '+last.from+'  To: '+last.to],[]];
+    if(last.flags.length){
+      a.push(['Possible mistakes']);
+      a.push(['Date','Collector','Retailer','Cheque','Amount','Problem']);
+      last.flags.forEach(x=>a.push([x.date,x.collectorName,x.retailer,'#'+x.chequeId,Math.round(x.amt),x.flags.join('; ')]));
+      a.push([]);
+    }
+    a.push(['Cheque recoveries']);
+    a.push(['Date','Collector','Retailer','Cheque','Cheque amount','Responsible persons','Recovery','Cheque due left','Check']);
+    last.rows.forEach(x=>a.push([x.date,x.collectorName,x.retailer,'#'+x.chequeId,x.chequeAmt==null?'':Math.round(x.chequeAmt),x.resp,Math.round(x.amt),x.left==null?'':Math.round(x.left),x.flags.join('; ')]));
+    a.push(['','','','','','','Total',Math.round(last.chqTot),'']);
+    a.push([]);
+    a.push(['Cash collections']);
+    a.push(['Date','DSO','Retailer','Brand','Cash collected']);
+    last.cash.forEach(x=>a.push([x.date,x.dsoName,x.retailer,x.brand,Math.round(x.amt)]));
+    a.push(['','','','','Total',Math.round(last.cashTot)]);
+    a.push([]);
+    a.push(['Total recovery (cheque + cash)',Math.round(last.chqTot+last.cashTot)]);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Recovery Statement');
+    XLSX.writeFile(wb,'DSO_Recovery_Statement_'+last.from+'_to_'+last.to+'.xlsx');
+  };
+  $('rcBack').onclick=()=>go('reports');
+  /* DSO list for the filter + name lookups: loaded last, so the buttons work even while it is still loading. */
+  try{
+    const dsos=await queryAll('dsos');
+    if(tok!==navToken)return;
+    DSOM=by1(dsos);
+    if(currentDso)DSOM[currentDso.id]=currentDso;
+    if($('rcDso'))$('rcDso').innerHTML+=dsos.filter(x=>x.is_active!==false).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('');
+  }catch(e){}
 }
 
 /* ---------- Opening balance: dues and cheques that already existed before the software was used ---------- */
@@ -2830,7 +2980,7 @@ async function reportsPage(){
   const tok=navToken;
   const p=$('page'),isAdmin=userMode==='admin';
   rep={chq:[],rows:[],items:{},page:1,type:null,sub:'all',generated:false,prods:rep.prods||{},printAll:false};
-  p.innerHTML=`<h1 class="page-title">Sales Reports</h1><div class="sub">Choose a report, press Generate and the report will appear.</div><div class="panel"><div class="rtypes noprint" id="repTypes"><button data-t="daily">Daily sales report</button>${isAdmin?'<button data-t="dso">DSO-wise report</button>':''}<button data-t="brand">Brand-wise report</button><button data-t="sheet">Daily Sales Sheet</button><button data-t="credit">Credit &amp; Cheque Report</button>${isAdmin?'<button data-t="tvall">Target vs Achievement</button><!--HIDE-CASH <button data-t="cash">Daily Cash Status</button> -->':''}</div><div id="repFilters" class="hidden noprint"><div class="form-grid" style="margin-top:14px"><div><label>From date</label><input type="date" id="rFrom"></div><div><label>To date</label><input type="date" id="rTo"></div><div id="wBrand"><label>Brand</label><select id="rBrand"><option value="">All brands</option></select></div><div id="wModel" class="hidden"><label>Model</label><select id="rModel"><option value="">All models</option></select></div>${isAdmin?'<div id="wDso"><label>DSO</label><select id="rDso"><option value="">All DSOs</option></select></div>':''}<div><label>Retailer</label><select id="rRetailer"><option value="">All retailers</option></select></div></div><div class="form-actions"><button id="runReport">Generate report</button><button class="secondary" id="printReport">Print</button><button class="secondary" id="shareReport">Share</button><button class="secondary" id="openSheet">Daily Sales Sheet</button></div></div><div id="reportSummary"></div><div id="repOut" style="margin-top:15px"></div></div>`;
+  p.innerHTML=`<h1 class="page-title">Sales Reports</h1><div class="sub">Choose a report, press Generate and the report will appear.</div><div class="panel"><div class="rtypes noprint" id="repTypes"><button data-t="daily">Daily sales report</button>${isAdmin?'<button data-t="dso">DSO-wise report</button>':''}<button data-t="brand">Brand-wise report</button><button data-t="sheet">Daily Sales Sheet</button><button data-t="credit">Credit &amp; Cheque Report</button><button data-t="recovery">DSO Recovery Statement</button>${isAdmin?'<button data-t="tvall">Target vs Achievement</button><!--HIDE-CASH <button data-t="cash">Daily Cash Status</button> -->':''}</div><div id="repFilters" class="hidden noprint"><div class="form-grid" style="margin-top:14px"><div><label>From date</label><input type="date" id="rFrom"></div><div><label>To date</label><input type="date" id="rTo"></div><div id="wBrand"><label>Brand</label><select id="rBrand"><option value="">All brands</option></select></div><div id="wModel" class="hidden"><label>Model</label><select id="rModel"><option value="">All models</option></select></div>${isAdmin?'<div id="wDso"><label>DSO</label><select id="rDso"><option value="">All DSOs</option></select></div>':''}<div><label>Retailer</label><select id="rRetailer"><option value="">All retailers</option></select></div></div><div class="form-actions"><button id="runReport">Generate report</button><button class="secondary" id="printReport">Print</button><button class="secondary" id="shareReport">Share</button><button class="secondary" id="openSheet">Daily Sales Sheet</button></div></div><div id="reportSummary"></div><div id="repOut" style="margin-top:15px"></div></div>`;
   const [b,d,rtl,pl]=await Promise.all([queryAll('brands'),isAdmin?queryAll('dsos'):Promise.resolve([]),queryAll('retailers'),queryAll('products').catch(()=>[])]);
   const bm=isAdmin?await loadDsoBrandMap():{};
   if(tok!==navToken)return;
@@ -2878,6 +3028,7 @@ async function reportsPage(){
     const t=e.target.closest('button[data-t]');if(!t)return;
     if(t.dataset.t==='sheet')return go('sheet');
     if(t.dataset.t==='credit')return go('credit');
+    if(t.dataset.t==='recovery')return go('recovery');
     if(t.dataset.t==='tvall')return go('tvall');
     if(t.dataset.t==='cash')return go('cash');
     rep.type=t.dataset.t;rep.generated=false;rep.sub='all';rep.rows=[];rep.items={};rep.page=1;
@@ -4001,7 +4152,7 @@ async function dsoApprovalGate(d){
 
 
 /* ---------- Help panel: common fixes + ask Muse ---------- */
-const HELP_VERSION='30-Nov-K';
+const HELP_VERSION='30-Nov-L';
 function showHelp(){
   closeHelp();
   const page=(window.__page||document.getElementById('topTitle')?.textContent||'').trim();
