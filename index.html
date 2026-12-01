@@ -417,7 +417,7 @@ td{font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-M · recovery statement and help removed</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 30-Nov-N · per-person recovery attribution fix</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -741,6 +741,53 @@ function splitChequeRecoveries(recs, allocs, chequeAmt){
   return {res, rest};
 }
 
+/* ---------- Exact recovery attribution (30-Nov-N) ----------
+   A cheque recovery is first counted against the DSO who recorded it
+   (entry_dso_id — under the own-due-only rule that IS the person whose
+   due it was). Only recoveries with no collector recorded are shared
+   pro-rata. Before this, EVERY recovery was shared pro-rata, so a DSO
+   who had already collected their full share still showed a due in the
+   report, while Sales Entry (which reads the collector / brand) showed 0.
+   redistributeDues() keeps a split exact: when one person over-collected,
+   their negative share is charged back to the others pro-rata, so the
+   split lines still sum to the cheque's real due. */
+function recoveryAllocIndex(rc, allocs, dsoNameOf){
+  if(rc.allocation_id){
+    const i = allocs.findIndex(a=>a.allocation_id && String(a.allocation_id)===String(rc.allocation_id));
+    if(i>=0) return i;
+  }
+  if(rc.entry_dso_id){
+    const j = allocs.findIndex(a=>a.dso_id && String(a.dso_id)===String(rc.entry_dso_id));
+    if(j>=0) return j;
+    const cn = dsoNameOf ? dsoNameOf(rc.entry_dso_id) : '';
+    if(cn){
+      const k = allocs.findIndex(a=>!a.dso_id && a.person && (nameHit(a.person, cn) || nameHit(cn, a.person)));
+      if(k>=0) return k;
+    }
+  }
+  return -1;
+}
+function redistributeDues(raws, target){
+  let vals = raws.slice();
+  for(let it=0; it<12; it++){
+    let neg=0; vals.forEach(v=>{ if(v<0) neg += -v; });
+    const s = vals.reduce((a,b)=>a+b,0);
+    const over = s - target;
+    if(neg<=0.005 && over<=0.005) break;
+    vals = vals.map(v=> v<0 ? 0 : v);
+    const pos = vals.reduce((a,b)=>a+b,0);
+    if(pos<=0.005){ vals = vals.map(()=>0); break; }
+    const cut = neg + Math.max(0, over);
+    vals = vals.map(v=> v - cut*(v/pos));
+  }
+  vals = vals.map(v=> Math.max(0, v));
+  const s = vals.reduce((a,b)=>a+b,0);
+  if(vals.length && Math.abs(s-target)>0.005){
+    let i = vals.indexOf(Math.max(...vals));
+    vals[i] = Math.max(0, vals[i] + (target - s));
+  }
+  return vals;
+}
 async function creditPage(){
   const tok=navToken,isAdmin=userMode==='admin';
   const SHARE_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
@@ -997,15 +1044,16 @@ async function buildCheque(D){
         const beforeTot = Math.max(0, Number(x.amt||0) - Number(x.open||0));
         const todayTot = Number(x.today||0);
         const allTot = Math.max(0, Number(x.amt||0) - Number(x.left||0));
-        // exact allocation_id recoveries first
+        // exact first (30-Nov-N): a recovery counts against the DSO who
+        // recorded it (entry_dso_id), then allocation_id; only recoveries
+        // with no collector recorded are shared pro-rata.
         const exact = new Map();
         let restBefore = 0, restToday = 0, restAll = 0;
         recs.forEach(rc=>{
-          const ai = allocs.findIndex(a=>a.allocation_id && String(a.allocation_id)===String(rc.allocation_id));
+          const ai = recoveryAllocIndex(rc, allocs, id=>DSOM[id]?.full_name||'');
           if(ai>=0){
-            const k = ai;
-            exact.set(k, (exact.get(k)||{before:0,today:0,all:0}));
-            const e = exact.get(k); const a = Number(rc.amount||0);
+            exact.set(ai, (exact.get(ai)||{before:0,today:0,all:0}));
+            const e = exact.get(ai); const a = Number(rc.amount||0);
             e.all += a; if(rc.recovered_on===D) e.today += a; else if(rc.recovered_on<D) e.before += a;
           } else {
             const a = Number(rc.amount||0); restAll += a;
@@ -1014,24 +1062,34 @@ async function buildCheque(D){
         });
         const exactAmt = [...exact.values()].reduce((s,e)=>s+e.all,0);
         const restAmt = Math.max(0, allTot - exactAmt);
-        allocs.forEach((a,ai)=>{
+        /* raw per-person figures, then redistribute: if one person
+           over-collected, their negative share is charged back to the
+           others pro-rata, so the split lines still sum to this cheque's
+           real due (open / due / left). */
+        const raws = allocs.map((a,ai)=>{
           const share = Number(x.amt||0) > 0 ? Number(a.amount||0)/Number(x.amt||0) : 0;
           const e = exact.get(ai)||{before:0,today:0,all:0};
           const b = e.before + restBefore*share;
           const td = e.today + restToday*share;
           const al = e.all + restAmt*share;
+          return {a, td, open: Number(a.amount||0) - b, due: Number(a.amount||0) - b - td, left: Number(a.amount||0) - al};
+        });
+        const openF = redistributeDues(raws.map(r=>r.open), Number(x.open||0));
+        const dueF = redistributeDues(raws.map(r=>r.due), Math.max(0, Number(x.open||0) - Number(x.today||0)));
+        const leftF = redistributeDues(raws.map(r=>r.left), Number(x.left||0));
+        raws.forEach((r,i)=>{
+          const a = r.a;
           const key = (a.person||'—')+'|'+(a.brand||'');
           let o = agg.get(key);
           if(!o){ o={person:a.person||'—', brand:a.brand||'', brand_id:a.brand_id||null, dso_id:a.dso_id||null, open:0, today:0, newAmt:0, due:0, left:0, ids:[], lefts:[], allocIds:[], isNew:0, isOld:0, age:r.age||0, rem:r.rem||''}; agg.set(key,o); }
           const isNew = x.recd===D;
-          const aOpen = Math.max(0, Number(a.amount||0) - b);
-          o.open += isNew?0:aOpen;
-          o.today += td;
+          o.open += isNew?0:openF[i];
+          o.today += r.td;
           o.newAmt += isNew?Number(a.amount||0):0;
-          o.due += Math.max(0, aOpen - td);
-          o.left += Math.max(0, Number(a.amount||0) - al);
+          o.due += dueF[i];
+          o.left += leftF[i];
           if(!o.ids.includes(x.id)) o.ids.push(x.id);
-          o.lefts.push(Math.round(Math.max(0, Number(a.amount||0) - al)*100)/100);
+          o.lefts.push(Math.round(leftF[i]*100)/100);
           if(a.allocation_id && !o.allocIds.includes(a.allocation_id)) o.allocIds.push(a.allocation_id);
           if(isNew) o.isNew++; else o.isOld++;
         });
@@ -1744,9 +1802,12 @@ const chequesOfBrand=(list,bid,bn,dsoBrands,dsoNames)=>list.reduce((out,x)=>{
   let left=x.left;
   /* one cheque shared by brands ("Mukit Oppo-77530 Hamid ZTE-45550"): only this brand's own share */
   if(!x.bo&&!x.bid&&ids.length>1){
-    const re=/([A-Za-z][A-Za-z0-9 .'\/&]*?)\s*-\s*(\d[\d,]*)/g;let m,share=0,seen=new Set();
-    while((m=re.exec(x.resp))){let k=brandsNamed(m[1],bn);if(!k.length)k=Object.keys(dsoNames).filter(i=>nameHit(m[1],dsoNames[i])).flatMap(i=>dsoBrands[i]||[]);k.forEach(i=>seen.add(i));if(k.includes(bid))share+=Number(m[2].replace(/,/g,''))}
-    if(seen.size>1)left=Math.min(left,share-((x.rb||{})[bid]||0));
+    const re=/([A-Za-z][A-Za-z0-9 .'\/&]*?)\s*-\s*(\d[\d,]*)/g;let m,share=0,tot=0,seen=new Set();
+    while((m=re.exec(x.resp))){const a2=Number(m[2].replace(/,/g,''));tot+=a2;let k=brandsNamed(m[1],bn);if(!k.length)k=Object.keys(dsoNames).filter(i=>nameHit(m[1],dsoNames[i])).flatMap(i=>dsoBrands[i]||[]);k.forEach(i=>seen.add(i));if(k.includes(bid))share+=a2}
+    /* scale the brand share to the cheque amount (30-Nov-N): the resp
+       shares can total more than the cheque, and the raw share would
+       then disagree with the per-person share. */
+    if(seen.size>1){const sc=(x.amt>0&&tot>x.amt)?x.amt/tot:1;left=Math.min(left,share*sc-((x.rb||{})[bid]||0));}
   }
   if(left>0.005)out.push({...x,left});
   return out;
@@ -1766,8 +1827,8 @@ const retailerChequeDue=async(rid,D)=>{
     if(dso){if(c.dso_id)return c.dso_id===dso.id||hide(c);return (!!myName&&nameHit(c.resp_text,myName))||hide(c)}
     return true;
   });
-  const rec={},recB={};
-  for(let i=0;i<cq.length;i+=100){(await fetchAll(()=>db.from('cheque_recoveries').select('*').in('cheque_id',cq.slice(i,i+100).map(c=>c.id)).order('id')).catch(()=>[])).forEach(r=>{if(r.recovered_on<=D){rec[r.cheque_id]=(rec[r.cheque_id]||0)+Number(r.amount||0);if(r.entry_brand_id){const k=recB[r.cheque_id]||(recB[r.cheque_id]={});k[r.entry_brand_id]=(k[r.entry_brand_id]||0)+Number(r.amount||0)}}})}
+  const rec={},recB={},recRows={};
+  for(let i=0;i<cq.length;i+=100){(await fetchAll(()=>db.from('cheque_recoveries').select('*').in('cheque_id',cq.slice(i,i+100).map(c=>c.id)).order('id')).catch(()=>[])).forEach(r=>{if(r.recovered_on<=D){(recRows[r.cheque_id]=recRows[r.cheque_id]||[]).push(r);rec[r.cheque_id]=(rec[r.cheque_id]||0)+Number(r.amount||0);if(r.entry_brand_id){const k=recB[r.cheque_id]||(recB[r.cheque_id]={});k[r.entry_brand_id]=(k[r.entry_brand_id]||0)+Number(r.amount||0)}}})}
   cq.forEach(c=>{let left=Number(c.amount||0)-(rec[c.id]||0);if(left>0.005){
     /* DSO login + shared cheque: show only this DSO's share, not the
        whole cheque. E.g. Tk 70,000 cheque (Jashim 50,000 + Hamid 20,000)
@@ -1780,12 +1841,18 @@ const retailerChequeDue=async(rid,D)=>{
           if(mine.length){
             const share=mine.reduce((s,a)=>s+Number(a.amount||0),0);
             const orig=Number(c.amount||0);
-            left=Math.min(left, Math.max(0, share-(rec[c.id]||0)*(orig>0?share/orig:0)));
+            /* exact first (30-Nov-N): this DSO's own collections and the
+               unattributed ones (pro-rata) reduce their share; other
+               DSOs' collections do not. */
+            const rows=(recRows[c.id]||[]);
+            const own=rows.filter(r=>String(r.entry_dso_id||'')===String(dso.id)).reduce((s,r)=>s+Number(r.amount||0),0);
+            const unatt=rows.filter(r=>!r.entry_dso_id).reduce((s,r)=>s+Number(r.amount||0),0);
+            left=Math.min(left, Math.max(0, share-own-unatt*(orig>0?share/orig:0)));
           }
         }
       }catch(e){}
     }
-    if(left>0.005)out.push({id:c.id,recd:c._recd,pd:c.payable_date||'',left,bid:c._bid||null,did:c._did||null,resp:c._resp||'',bo:String(c.brand_override||''),rb:recB[c.id]||{},rem:String(c.remarks||'')})}});
+    if(left>0.005)out.push({id:c.id,recd:c._recd,pd:c.payable_date||'',left,amt:Number(c.amount||0),bid:c._bid||null,did:c._did||null,resp:c._resp||'',bo:String(c.brand_override||''),rb:recB[c.id]||{},rem:String(c.remarks||'')})}});
   out.sort((a,b)=>a.recd<b.recd?-1:a.recd>b.recd?1:0);
   out.diag=dso?dg:null;
   return out;
@@ -2719,12 +2786,24 @@ async function salesPage(editId){
           const recTot=recsX.filter(r=>r.recovered_on<=head.sale_date).reduce((a,r)=>a+Number(r.amount||0),0);
           const origAmt=Math.round((Number(x.left||0)+recTot)*100)/100;
           const allocs=allocationsForCheque({id:x.id, amount:origAmt, resp_text:x.resp||'', dso_id:x.did||null}, allocByA, brandMapA, d);
-          allocs.forEach(a=>{
-            const exact=recsX.filter(r=>a.allocation_id&&String(r.allocation_id)===String(a.allocation_id)).reduce((s,r)=>s+Number(r.amount||0),0);
-            const restRec=recsX.filter(r=>!(a.allocation_id&&String(r.allocation_id)===String(a.allocation_id))).reduce((s,r)=>s+Number(r.amount||0),0);
+          /* exact first (30-Nov-N): a recovery counts against the DSO who
+             recorded it; only unattributed recoveries are shared pro-rata.
+             Redistributed so the guard total equals the cheque's real due. */
+          const exA=allocs.map(()=>0);
+          let restA=0;
+          recsX.forEach(r=>{
+            const ai=recoveryAllocIndex(r, allocs, id=>{const dd=(d||[]).find(x=>String(x.id)===String(id));return dd?(dd.full_name||dd.name||''):''});
+            if(ai>=0) exA[ai]+=Number(r.amount||0); else restA+=Number(r.amount||0);
+          });
+          const totA=exA.reduce((s,v)=>s+v,0)+restA;
+          const rawsA=allocs.map((a,ai)=>{
             const share=origAmt>0?Number(a.amount||0)/origAmt:0;
-            const leftA=Math.max(0, Number(a.amount||0)-exact-restRec*share);
-            if(leftA>0.005) openAlloc.push({cheque_id:x.id, allocation_id:a.allocation_id||null, person:a.person||'—', dso_id:a.dso_id||x.did||null, brand_id:a.brand_id||x.bid||null, left:Math.round(leftA*100)/100, recd:x.recd||''});
+            return {a, left: Number(a.amount||0)-exA[ai]-restA*share};
+          });
+          const leftF=redistributeDues(rawsA.map(x=>x.left), Math.max(0, origAmt-totA));
+          rawsA.forEach((r,ai)=>{
+            const a=r.a;
+            if(leftF[ai]>0.005) openAlloc.push({cheque_id:x.id, allocation_id:a.allocation_id||null, person:a.person||'—', dso_id:a.dso_id||x.did||null, brand_id:a.brand_id||x.bid||null, left:Math.round(leftF[ai]*100)/100, recd:x.recd||''});
           });
         });
       }catch(e){ openAlloc=[]; }
@@ -3673,21 +3752,32 @@ async function sheetPage(){
         const recs=rbyc[c.id]||[];
         const beforeTot=recs.filter(r=>r.recovered_on<date).reduce((a,r)=>a+Number(r.amount||0),0);
         const todayTot=recs.filter(r=>r.recovered_on===date).reduce((a,r)=>a+Number(r.amount||0),0);
-        list.forEach(a=>{
+        /* exact first (30-Nov-N): a recovery counts against the DSO who
+           recorded it; only unattributed recoveries are shared pro-rata.
+           Negatives are redistributed so the split sums to the cheque. */
+        const exactAll=list.map(()=>({before:0,today:0}));
+        let restB=0,restT=0;
+        recs.forEach(r=>{
+          const ai=recoveryAllocIndex(r, list, id=>{const dd=(dsos||[]).find(x=>String(x.id)===String(id));return dd?(dd.full_name||dd.name||''):''});
+          const a2=Number(r.amount||0);
+          if(ai>=0){if(r.recovered_on<date)exactAll[ai].before+=a2;else if(r.recovered_on===date)exactAll[ai].today+=a2;}
+          else{if(r.recovered_on<date)restB+=a2;else if(r.recovered_on===date)restT+=a2;}
+        });
+        const raws=list.map((a,ai)=>{
+          const share=Number(c.amount||0)>0?Number(a.amount||0)/Number(c.amount||0):0;
+          const eb=exactAll[ai].before+restB*share, et=exactAll[ai].today+restT*share;
+          return {et, dueBefore: Number(a.amount||0)-eb, left: Number(a.amount||0)-eb-et};
+        });
+        const dueF=redistributeDues(raws.map(x=>x.dueBefore), Math.max(0, Number(c.amount||0)-beforeTot));
+        const leftF=redistributeDues(raws.map(x=>x.left), Math.max(0, Number(c.amount||0)-beforeTot-todayTot));
+        list.forEach((a,ai)=>{
           const brandId=a.brand_id||(e?e.brand_id:null);
           const dsoId=a.dso_id||c.dso_id||(e?e.dso_id:null);
           const brandName=a.brand||(brandId?L.brand[brandId]?.name:'')||'—';
           const person=a.person||'—';
-          const share=Number(c.amount||0)>0?Number(a.amount||0)/Number(c.amount||0):0;
-          /* exact allocation_id recoveries belong to this person only;
-             the rest is shared pro-rata, as before */
-          const exactBefore=recs.filter(r=>a.allocation_id&&String(r.allocation_id)===String(a.allocation_id)&&r.recovered_on<date).reduce((s,r)=>s+Number(r.amount||0),0);
-          const exactToday=recs.filter(r=>a.allocation_id&&String(r.allocation_id)===String(a.allocation_id)&&r.recovered_on===date).reduce((s,r)=>s+Number(r.amount||0),0);
-          const restBefore=beforeTot-recs.filter(r=>r.allocation_id&&r.recovered_on<date).reduce((s,r)=>s+Number(r.amount||0),0);
-          const restToday=todayTot-recs.filter(r=>r.allocation_id&&r.recovered_on===date).reduce((s,r)=>s+Number(r.amount||0),0);
-          const dueBefore=Math.max(0, Number(a.amount||0)-exactBefore-restBefore*share);
-          const recToday=exactToday+restToday*share;
-          const left=Math.max(0, dueBefore-recToday);
+          const dueBefore=dueF[ai];
+          const recToday=raws[ai].et;
+          const left=leftF[ai];
           if(!(dueBefore>0.005||recToday>0.005)) return;
           const key=(dsoId||person)+'|'+(brandId||brandName);
           if(!out.has(key)) out.set(key,[]);
