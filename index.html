@@ -326,7 +326,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-D</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 01-Dec-E</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -704,6 +704,18 @@ function redistributeDues(raws, target){
   }
   return vals;
 }
+/* 01-Dec-E: a cheque made from a sale carries the sale's DSO as its responsible
+   person, so the Cheque report shows a name instead of "—". The resp_text is
+   "Name-<whole taka>", the same format the New Cheque form writes. Pure helper,
+   kept top-level (never nested inside a page function). */
+function saleChequeResp(dsoId, dsoName, amt){
+  const out={};
+  const id=String(dsoId||'').trim();
+  if(id)out.dso_id=id;
+  const nm=String(dsoName||'').trim(), a=Math.round(Number(amt)||0);
+  if(nm&&a>0)out.resp_text=nm+'-'+a;
+  return out;
+}
 async function creditPage(initKind){
   const tok=navToken,isAdmin=userMode==='admin';
   const SHARE_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>';
@@ -922,7 +934,7 @@ async function creditPage(initKind){
         const cr=roadOfRet(e.retailer_id,e.road);
         if(rd&&cr!==rd)return;
         if(A&&e.sale_date<=A){hidA.n++;hidA.amt+=Number(c.amount||0);return}
-        recd=c.recv_override||e.sale_date;shop=e.retailer||'—';road=cr;rid=e.retailer_id;dso=e.dso_name||'—';brand=e.brand||'';who=dso;
+        recd=c.recv_override||e.sale_date;shop=e.retailer||'—';road=cr;rid=e.retailer_id;dso=e.dso_name||(e.dso_id?DSOM[e.dso_id]?.full_name:'')||(c.dso_id?DSOM[c.dso_id]?.full_name:'')||'—';brand=e.brand||'';who=dso;
       }else{
         /* opening cheques carry no brand or DSO link, so only the Admin sees them, and a brand/DSO filter hides them */
         /* DSO sees an opening cheque only when its Responsible-person text names them */
@@ -2618,6 +2630,12 @@ async function salesPage(editId){
         let eid=editing?editId:null;
         if(!eid){const f=await db.from('sales_entries').select('id').eq('dso_id',head.dso_id).eq('retailer_id',head.retailer_id).eq('brand_id',head.brand_id).eq('sale_date',head.sale_date).order('id',{ascending:false}).limit(1);if(f.error||!f.data||!f.data[0])throw new Error('The entry was saved but the cheque could not be linked. Open today\'s entries, press Edit and add the cheque again.');eid=f.data[0].id}
         const cv={amount:chqAmt,payable_date:$('sChqDate').value||null};
+        /* 01-Dec-E: the cheque from a sale now carries the sale's DSO, so the
+           Cheque report shows a name instead of "—". Only fill it in when the
+           cheque has no responsible person yet — a resp_text split by hand in
+           the Cheque report is never overwritten. */
+        const fillResp=!oldChq||(!((oldChq.resp_text||'').trim())&&!oldChq.dso_id);
+        if(fillResp)Object.assign(cv,saleChequeResp(head.dso_id,(d.find(x=>x.id===head.dso_id)||{}).full_name||'',chqAmt));
         let ce=null;
         if(oldChq&&chqAmt>0)ce=(await db.from('cheques').update(cv).eq('id',oldChq.id)).error;
         else if(oldChq)ce=(await db.from('cheques').delete().eq('id',oldChq.id)).error;
