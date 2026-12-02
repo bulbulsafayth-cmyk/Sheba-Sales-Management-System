@@ -277,19 +277,7 @@ table.crt tr.od td{color:#e00000}
 table.crt tr.crdone td{color:#6b7280;text-decoration:line-through}
 table.crt td.cract{text-decoration:none}
 @media(max-width:620px){#crOut .crsheet{overflow-x:auto}#crOut .crsheet table.crt{min-width:960px}#crOut .crsheet .cr-title,#crOut .crsheet .cr-date,#crOut .crsheet .cr-road{min-width:960px;box-sizing:border-box}#crLand{flex:1 1 100%;background:#0f9d72;color:#fff}}
-/* ===== whole app in landscape ===== */
-html.lsrot{overflow:hidden;height:100%}
-body.rot{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;overflow:auto;-webkit-overflow-scrolling:touch}
-body.rot .app{display:block;min-height:100%}body.rot .login-wrap{min-height:100%;display:flex;align-items:safe center;justify-content:center;padding:10px}body.rot .login{padding:18px}
-body.rot .sidebar,.lsh .sidebar{width:100%;height:auto;padding:4px 8px;position:sticky;top:0;z-index:70;overflow:visible;align-self:auto}
-body.rot .brand{display:none}
-body.rot .nav{display:flex;overflow-x:auto;overflow-y:hidden;gap:4px;-webkit-overflow-scrolling:touch}
-body.rot .nav button{width:auto;flex:none;white-space:nowrap;padding:8px 12px;font-size:13px;margin:0}
-body.rot .top{height:46px;padding:0 12px}body.rot .content{padding:12px}
-body.rot .cards{grid-template-columns:repeat(4,minmax(0,1fr))}body.rot .cards5{grid-template-columns:repeat(5,minmax(0,1fr))}
-body.rot .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.rot .totals{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(orientation:landscape) and (max-height:520px){.app{display:block;min-height:100vh}.sidebar{width:100%;height:auto;padding:4px 8px;position:sticky;top:0;z-index:70;overflow:visible}.brand{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{width:auto;flex:none;white-space:nowrap;padding:8px 12px;font-size:13px;margin:0}.top{height:46px;padding:0 12px}.content{padding:12px}.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#rotBtn{padding:6px 10px}
+
 #crLandBox{position:fixed;inset:0;z-index:9999;background:#0b1220;overflow:hidden}
 #crLandBox .crl-wrap{position:absolute;left:0;top:0;display:flex;flex-direction:column;background:#fff}
 #crLandBox .crl-bar{display:flex;gap:8px;padding:6px 8px;background:#0b1220;flex:none}
@@ -324,7 +312,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 .shcalc .ctc{border-bottom:2px solid #000;margin-bottom:8px;padding:4px 0}.shcalc .ctc b{flex:1}.shcalc .ctc .cadd{margin:0;white-space:nowrap}@media(max-width:620px){body:not(.rot) .app .nav{flex-wrap:wrap;overflow:visible}body:not(.rot) .app .nav button{flex:1 1 auto}}</style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 02-Dec-C</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary" id="rotBtn" title="Landscape mode on/off">⟳ Landscape</button><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 02-Dec-D</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -3852,40 +3840,7 @@ checkSession();
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 
-/* ===== open the whole software in landscape on a phone: real orientation lock first, CSS turn only when the phone refuses the lock ===== */
-(function(){
-  const isPhone=()=>Math.min(screen.width,screen.height)<=700&&('ontouchstart' in window||navigator.maxTouchPoints>0);
-  const on=()=>{try{return localStorage.getItem('landscapeMode')!=='off'}catch(e){return true}};
-  const dims=()=>{const v=window.visualViewport;return [Math.round(Math.max(document.documentElement.clientWidth||0,(v&&v.width)||0,innerWidth)),Math.round(Math.max((v&&v.height)||0,innerHeight))]};
-  let lockFailed=false;
-  const fit=()=>{
-    const b=document.body,h=document.documentElement,[w,hh]=dims(),want=isPhone()&&on()&&lockFailed&&hh>w;
-    if(want){h.classList.add('lsrot');b.classList.add('rot');b.style.width=hh+'px';b.style.height=w+'px';b.style.transform='translateX('+w+'px) rotate(90deg)'}
-    else{h.classList.remove('lsrot');b.classList.remove('rot');b.style.width=b.style.height=b.style.transform=''}
-    const bt=document.getElementById('rotBtn');if(bt)bt.style.display=isPhone()?'':'none';
-  };
-  const tryLock=async()=>{
-    lockFailed=false;
-    try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}
-    catch(e){lockFailed=true}
-    fit();setTimeout(fit,300);setTimeout(fit,900);
-  };
-  const unlock=()=>{lockFailed=false;try{screen.orientation&&screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}fit()};
-  const gate=()=>{
-    if(!isPhone()||!on()||document.getElementById('lsGo'))return;
-    const [w,hh]=dims();if(hh<=w)return;
-    const d=document.createElement('div');d.id='lsGo';
-    d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px';
-    d.innerHTML='<div style="font-size:20px;font-weight:800">Sheba Sales &amp; Credit</div><div style="opacity:.8">This software works in landscape.</div><button id="lsGoBtn" style="padding:14px 26px;font-size:16px">Tap to open in landscape</button><div id="lsGoSkip" style="opacity:.6;text-decoration:underline;font-size:13px">Stay in portrait</div>';
-    document.body.appendChild(d);
-    document.getElementById('lsGoBtn').onclick=async()=>{d.remove();await tryLock()};
-    document.getElementById('lsGoSkip').onclick=()=>{try{localStorage.setItem('landscapeMode','off')}catch(e){}d.remove();fit()};
-  };
-  addEventListener('resize',fit);addEventListener('orientationchange',()=>{setTimeout(fit,250);setTimeout(fit,800)});
-  if(window.visualViewport)visualViewport.addEventListener('resize',fit);
-  const init=()=>{fit();gate();const bt=document.getElementById('rotBtn');if(bt)bt.onclick=async()=>{if(on()){try{localStorage.setItem('landscapeMode','off')}catch(e){}unlock()}else{try{localStorage.setItem('landscapeMode','on')}catch(e){}await tryLock()}}};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
+
 </script>
 <div class="devcredit">Developed By Safayth Hossen Bulbul</div>
 </body></html>
