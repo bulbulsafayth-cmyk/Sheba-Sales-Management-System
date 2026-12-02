@@ -55,7 +55,7 @@ textarea{width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:9px
 .hero:after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:34px solid #ffffff12;pointer-events:none}
 .hero-h{font-size:26px;letter-spacing:-.01em}.hero-s{opacity:.85;font-size:13.5px}
 .hero-a button{border-radius:10px;font-weight:700;box-shadow:0 6px 14px -8px #0008;transition:transform .12s}.hero-a button:hover{transform:translateY(-1px)}
-.cards5{gap:14px}
+.cards6{gap:14px}
 .kcard{position:relative;overflow:hidden;border-radius:16px;padding:16px 16px 16px 18px;box-shadow:0 1px 2px #14243a0d,0 10px 22px -16px #14243a55;transition:transform .15s,box-shadow .15s}
 .kcard:hover{transform:translateY(-2px);box-shadow:0 1px 2px #14243a0d,0 16px 28px -16px #14243a77}
 .kcard:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#60a5fa,#2563eb)}
@@ -66,7 +66,7 @@ textarea{width:100%;padding:11px 12px;border:1px solid #d9e1ed;border-radius:9px
 .kcard .v{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 @media(max-width:700px){.hero-h{font-size:21px}}
 .dgrid .panel,#retBars{min-width:0}
-.panel>h3{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;font-size:15px}.cards5 .kcard .v{font-size:19px}@media(max-width:620px){.cards5 .kcard{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 14px 14px 16px}.cards5 .kcard .ic{width:36px;height:36px;font-size:15px}.cards5 .kcard .v{font-size:16px;white-space:nowrap}.cards5 .kcard .k{font-size:10px}}
+.panel>h3{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;font-size:15px}.cards6 .kcard .v{font-size:19px}@media(max-width:620px){.cards6 .kcard{flex-direction:column;align-items:flex-start;gap:8px;padding:14px 14px 14px 16px}.cards6 .kcard .ic{width:36px;height:36px;font-size:15px}.cards6 .kcard .v{font-size:16px;white-space:nowrap}.cards6 .kcard .k{font-size:10px}}
 .panel>h3:before{content:'';width:4px;height:16px;border-radius:2px;background:var(--blue)}
 .bar{height:10px}.bar i{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
 .bar-row:hover{background:#f6f9ff}
@@ -127,13 +127,13 @@ table.sh.mx tr.gt td{font-weight:800;border-top:2px solid #000;background:#fff}
 /* dashboard: today + month rows */
 .dash-h{display:inline-flex;align-items:center;gap:8px;background:#14243a;color:#fff;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:8px 16px 8px 12px;border-radius:99px;margin:6px 2px 12px;box-shadow:0 4px 12px -4px #14243a88}
 .dash-h:before{content:'';width:4px;height:16px;border-radius:2px;background:#fbbf24}
-.cards5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.cards5 .card{border-top:3px solid #dbe5f5}
-.cards5 .v{font-size:21px;word-break:break-word}
-.cards5 .c-green{border-top-color:var(--green)}.cards5 .c-green .v{color:var(--green)}
-.cards5 .c-red{border-top-color:#d92d20}.cards5 .c-red .v{color:#b42318}
-@media(max-width:1100px){.cards5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.cards5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.cards6 .card{border-top:3px solid #dbe5f5}
+.cards6 .v{font-size:21px;word-break:break-word}
+.cards6 .c-green{border-top-color:var(--green)}.cards6 .c-green .v{color:var(--green)}
+.cards6 .c-red{border-top-color:#d92d20}.cards6 .c-red .v{color:#b42318}
+@media(max-width:1100px){.cards6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.cards6{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .rtypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.rtypes button{padding:20px 12px;font-size:15px;background:#eaf0fb;color:#23416f}.rtypes button.on{background:var(--blue);color:#fff}
 .blogo{width:auto;max-width:120px;object-fit:contain;border-radius:4px;vertical-align:middle;display:inline-block}
@@ -316,7 +316,7 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 </style></head>
 <body>
 <div id="loginView" class="login-wrap"><div class="login lg2"><div class="lg-top"><div class="lg-logo"><img src="" alt="" id="lgLogo"></div><h1>Sheba Distribution</h1><div class="lg-sub">Sales &amp; Credit Management System</div></div><div id="loginMsg"></div><div class="lg-seg" id="lgSeg"><button type="button" data-v="admin" class="on">Admin</button><button type="button" data-v="dso">DSO</button></div><select id="loginType" style="display:none"><option value="admin">Admin Login</option><option value="dso">DSO Login</option></select><div id="authFields"><label>Email</label><div class="lg-f"><span>✉</span><input id="email" type="email" placeholder="Account email" autocomplete="username"></div><label>Password</label><div class="lg-f"><span>🔒</span><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="lg-eye" id="lgEye" title="Show / hide password">Show</button></div><button id="loginBtn" class="lg-go">Sign in</button></div><div id="dsoStep" class="hidden"><label>Select your DSO name</label><div class="lg-f"><span>♙</span><select id="dsoSelect"></select></div><button id="dsoContinueBtn" class="lg-go">Continue as DSO</button><button id="backLoginBtn" class="secondary lg-back">Back</button></div><p class="lg-foot">DSO users sign in with the DSO account, then select their DSO name (or are recognised automatically if they have their own account).</p></div></div>
-<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 02-Dec-F</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="brand">Sheba Distribution<small>SALES &amp; CREDIT MANAGEMENT SYSTEM</small><small style="display:block">Version 02-Dec-G</small></div><nav class="nav" id="nav"><button data-page="dashboard" class="active">▦ &nbsp; Dashboard</button><button data-page="brands">◈ &nbsp; Brands</button><button data-page="roads">⌖ &nbsp; Roads</button><button data-page="dsos">♙ &nbsp; DSO Management</button><button data-page="retailers">⌂ &nbsp; Retailers</button><button data-page="products">▣ &nbsp; Products</button><button data-page="sales">＋ &nbsp; Sales Entry</button><button data-page="reports">▤ &nbsp; Reports</button><button data-page="target">◉ &nbsp; Target vs Achievement</button><button data-page="plan">⚑ &nbsp; Road Plan</button><!--HIDE-CASH <button data-page="cash">▤ &nbsp; Daily Cash Status</button> --><button data-page="backup">⬇ &nbsp; Monthly Backup</button><button data-page="password">🔑 &nbsp; Change Password</button></nav></aside><main class="main"><header class="top"><strong id="topTitle">Dashboard</strong><div class="right"><button class="secondary hidden" id="installBtn">⬇ Install app</button><span class="pill" id="sessionLabel">Admin session</span><button class="secondary" id="logoutBtn">Sign out</button></div></header><section class="content" id="page"></section></main></div>
 <script>
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
@@ -486,7 +486,7 @@ async function dashboard(){
   const who=isAdmin?'Admin':(currentDso?.full_name||'');
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const wd=new Date(t0+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long'});
-  const row=(id,title)=>`<div class="dash-h">${title}</div><div class="cards cards5" id="${id}"></div>`;
+  const row=(id,title)=>`<div class="dash-h">${title}</div><div class="cards cards6" id="${id}"></div>`;
   p.innerHTML=`<div class="hero"><div><div class="hero-h">${greet}, ${esc(who)}</div><div class="hero-s">${wd}, ${fmtDate(t0)} · ${isAdmin?'Distribution sales overview':'Your sales summary'}</div></div><div class="hero-a"><button onclick="go('sales')">＋ New sales entry</button><button class="ghost" onclick="go('reports')">Reports</button><button class="ghost" onclick="go('sheet')">Daily sales sheet</button></div></div>${row('todayStats','Today · '+fmtDate(t0))}${row('monthStats','This month · '+MON[Number(t0.slice(5,7))-1]+' '+t0.slice(0,4))}<div class="dgrid"><div class="panel"><h3>This month by brand</h3><div id="brandBars"><p class="muted">Loading…</p></div></div>${isAdmin?'<div class="panel"><h3>Top DSOs this month</h3><div id="dsoBars"><p class="muted">Loading…</p></div></div>':''}</div>${isAdmin?'<div class="chips" id="stats"></div>':''}`;
   p.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:14px"><h3>Top retailers of this month</h3><div class="tabs" id="retTabs" style="margin:0 0 12px"></div><div id="retBars"></div></div>');
   
@@ -499,7 +499,7 @@ async function dashboard(){
   });
   const card=(k,v,cls,ic)=>`<div class="kcard ${cls||''}"><div class="ic">${ic||'•'}</div><div><div class="k">${k}</div><div class="v">${v}</div></div></div>`;
   const m0s=x=>money(x).replace(/\.00$/,'');
-  const five=m=>card('Sales quantity',Number(m.qty).toLocaleString('en-US'),'','▣')+card('Sales amount',m0s(m.gross),'','Tk')+card('Trade promotion',m0s(m.tp),'kc-amber','％')+card('Collection amount',m0s(m.col),'kc-green','✓')+card('Due amount',m0s(m.due),'kc-red','!');
+  const six=m=>card('Sales qty — Cox’s Bazar',Number(m.qtyCox).toLocaleString('en-US'),'','▣')+card('Sales qty — Lohagara',Number(m.qtyLoh).toLocaleString('en-US'),'','▣')+card('Sales amount',m0s(m.gross),'','Tk')+card('Trade promotion',m0s(m.tp),'kc-amber','％')+card('Collection amount',m0s(m.col),'kc-green','✓')+card('Due amount',m0s(m.due),'kc-red','!');
   $('todayStats').innerHTML=card('Loading…','…');$('monthStats').innerHTML=card('Loading…','…');
   try{
     if(isAdmin)Promise.all(['brands','roads','dsos','sales_entries'].map(count)).then(([b,r,d,s])=>{if(tok===navToken&&$('stats'))$('stats').innerHTML=[['Brands',b],['Roads',r],['DSOs',d],['Sales entries',s]].map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join('')}).catch(()=>{});
@@ -514,9 +514,9 @@ async function dashboard(){
       items.forEach(it=>{qtyBy[it.sales_entry_id]=(qtyBy[it.sales_entry_id]||0)+Number(it.quantity||0)});
     }
     /* collection includes due-collection entries; due amount is from sales only */
-    const agg=list=>{const a={qty:0,gross:0,tp:0,col:0,due:0};list.forEach(x=>{a.col+=Number(x.received_amount||0);if(Number(x.item_count)!==0){a.qty+=qtyBy[x.id]||0;a.gross+=Number(x.total_sales||0);a.tp+=Number(x.trade_promotion_amount||0);a.due+=Number(x.outstanding||0)}});return a};
-    $('todayStats').innerHTML=five(agg(rows.filter(x=>x.sale_date===t0)));
-    const M=agg(rows);$('monthStats').innerHTML=five(M);
+    const agg=list=>{const a={qty:0,qtyCox:0,qtyLoh:0,gross:0,tp:0,col:0,due:0};list.forEach(x=>{a.col+=Number(x.received_amount||0);if(Number(x.item_count)!==0){const q=qtyBy[x.id]||0;a.qty+=q;if(/loha/i.test(String(x.road||'')))a.qtyLoh+=q;else a.qtyCox+=q;a.gross+=Number(x.total_sales||0);a.tp+=Number(x.trade_promotion_amount||0);a.due+=Number(x.outstanding||0)}});return a};
+    $('todayStats').innerHTML=six(agg(rows.filter(x=>x.sale_date===t0)));
+    const M=agg(rows);$('monthStats').innerHTML=six(M);
     
     /* month ranking bars */
     const bars=(el,keyFn,nameFn,limit,src,emptyTxt)=>{
