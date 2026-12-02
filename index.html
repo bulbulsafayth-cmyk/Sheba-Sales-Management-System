@@ -329,6 +329,16 @@ table.crt td.cract button{display:block;width:100%;margin:0 0 3px;padding:3px 4p
 const SUPABASE_URL='https://nvnogsganemysvbqmcpo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tyWf1VnXMzNVBs22Qgs3wg_SBy6HegJ';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+/* Session cache (02-Dec): big reads (sales history, lists) are kept in memory for 2 minutes so changing a filter does not download everything again
+   and flood the Supabase log. Any save/edit/delete/rpc bumps _dataVer and so clears the cache at once. */
+let _dataVer=0;const _cache=new Map(),_CACHE_MS=120000;
+(function(){const w=['insert','update','delete','upsert'],f0=db.from.bind(db),r0=db.rpc.bind(db);
+  db.from=t=>{const b=f0(t);return new Proxy(b,{get(o,k){const v=o[k];if(typeof v!=='function')return v;return w.includes(k)?(...a)=>{_dataVer++;_cache.clear();return v.apply(o,a)}:v.bind(o)}})};
+  db.rpc=(...a)=>{_dataVer++;_cache.clear();return r0(...a)};
+})();
+async function cachedAll(key,build){const k=key+'|'+(typeof userMode!=='undefined'?userMode:'')+'|'+((typeof currentDso!=='undefined'&&currentDso)?currentDso.id:'')+'|'+_dataVer,h=_cache.get(k);
+  if(h&&Date.now()-h.t<_CACHE_MS)return structuredClone(h.v);
+  const v=await fetchAll(build);_cache.set(k,{t:Date.now(),v:structuredClone(v)});if(_cache.size>12)_cache.delete(_cache.keys().next().value);return v}
 const $=id=>document.getElementById(id);
 const by1=a=>Object.fromEntries(a.map(x=>[x.id,x]));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -350,7 +360,7 @@ let userMode='admin',currentDso=null,currentPage='dashboard',navToken=0;
 
 /* ---------- data helpers (FIX 10: no more silent 1000-row cap, counts instead of loading everything) ---------- */
 async function fetchAll(build){const size=1000;let out=[],from=0;for(;;){const {data,error}=await build().range(from,from+size-1);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<size)break;from+=size}return out}
-const queryAll=table=>fetchAll(()=>db.from(table).select('*').order('created_at',{ascending:false}).order('id'));
+const queryAll=table=>cachedAll('q:'+table,()=>db.from(table).select('*').order('created_at',{ascending:false}).order('id'));
 async function count(table){const {count,error}=await db.from(table).select('id',{count:'exact',head:true});if(error)throw error;return count||0}
 /* FIX 7: DSO users only ever see their own sales */
 function scopedReport(){let q=db.from('sales_report').select('*');if(userMode==='dso'&&currentDso)q=q.eq('dso_id',currentDso.id);return q}
@@ -752,12 +762,12 @@ async function creditPage(initKind){
   /* ----- verbal credit: due balance per retailer + brand, oldest dues paid first (FIFO) ----- */
   let CM=[],SHOPPARTS={};
   const loadHiddenSales=async()=>{try{return await fetchAll(()=>db.from('credit_hidden').select('*').order('id'))}catch(e){return []}};
-  const loadManual=async()=>{try{return await fetchAll(()=>db.from('credit_manual').select('*').order('entry_date').order('id'))}catch(e){return null}};
+  const loadManual=async()=>{try{return await cachedAll('cm',()=>db.from('credit_manual').select('*').order('entry_date').order('id'))}catch(e){return null}};
   let OVR={};
-  const loadOvr=async()=>{OVR={};try{(await fetchAll(()=>db.from('credit_overrides').select('*').order('id'))).forEach(x=>{OVR[x.retailer_id+'|'+x.brand_id+'|'+(x.list_name||'')]=x})}catch(e){}};
+  const loadOvr=async()=>{OVR={};try{(await cachedAll('cov',()=>db.from('credit_overrides').select('*').order('id'))).forEach(x=>{OVR[x.retailer_id+'|'+x.brand_id+'|'+(x.list_name||'')]=x})}catch(e){}};
   async function buildCredit(D){
     try{await needRet()}catch(e){}
-    let rows=filt(await fetchAll(()=>scopedReport().lte('sale_date',D).order('sale_date').order('id')));
+    let rows=filt(await cachedAll('hist|'+D,()=>scopedReport().lte('sale_date',D).order('sale_date').order('id')));
     CM=(await loadManual())||[];await loadOvr();
     /* sales entries the Admin removed from the CREDIT report only (the sale itself is untouched) */
     const HID=new Set(((await loadHiddenSales())||[]).map(x=>String(x.sales_entry_id)));
@@ -1704,13 +1714,31 @@ const retailerChequeDue=async(rid,D)=>{
     if(dso){if(c.dso_id)return c.dso_id===dso.id||hide(c);return (!!myName&&nameHit(c.resp_text,myName))||hide(c)}
     return true;
   });
-  const rec={},recB={};
-  for(let i=0;i<cq.length;i+=100){(await fetchAll(()=>db.from('cheque_recoveries').select('*').in('cheque_id',cq.slice(i,i+100).map(c=>c.id)).order('id')).catch(()=>[])).forEach(r=>{if(r.recovered_on<=D){rec[r.cheque_id]=(rec[r.cheque_id]||0)+Number(r.amount||0);if(r.entry_brand_id){const k=recB[r.cheque_id]||(recB[r.cheque_id]={});k[r.entry_brand_id]=(k[r.entry_brand_id]||0)+Number(r.amount||0)}}})}
-  cq.forEach(c=>{const left=Number(c.amount||0)-(rec[c.id]||0);if(left>0.005)out.push({id:c.id,recd:c._recd,pd:c.payable_date||'',left,bid:c._bid||null,did:c._did||null,resp:c._resp||'',bo:String(c.brand_override||''),rb:recB[c.id]||{},rem:String(c.remarks||'')})});
+  const rec={},recB={},recL={};
+  for(let i=0;i<cq.length;i+=100){(await fetchAll(()=>db.from('cheque_recoveries').select('*').in('cheque_id',cq.slice(i,i+100).map(c=>c.id)).order('id')).catch(()=>[])).forEach(r=>{if(r.recovered_on<=D){rec[r.cheque_id]=(rec[r.cheque_id]||0)+Number(r.amount||0);(recL[r.cheque_id]||(recL[r.cheque_id]=[])).push(r);if(r.entry_brand_id){const k=recB[r.cheque_id]||(recB[r.cheque_id]={});k[r.entry_brand_id]=(k[r.entry_brand_id]||0)+Number(r.amount||0)}}})}
+  /* exact per-DSO share of every open cheque: the same arithmetic as the Cheque report (allocations, collector-attributed recoveries, redistributeDues) */
+  const [allocRows,dsoL,brL]=await Promise.all([loadChequeAllocations(),fetchAll(()=>db.from('dsos').select('id,full_name')).catch(()=>[]),fetchAll(()=>db.from('brands').select('id,name')).catch(()=>[])]);
+  const allocMap=allocMapByCheque(allocRows),brMap=Object.fromEntries((brL||[]).map(b=>[b.id,{name:b.name}])),dsoNm=id=>((dsoL||[]).find(d=>String(d.id)===String(id))||{}).full_name||'';
+  const partsOf=(c,left)=>{
+    const amt=Number(c.amount||0),allocs=allocationsForCheque(c,allocMap,brMap,dsoL||[]),recs=recL[c.id]||[];
+    const exact=new Map();let rest=0;
+    recs.forEach(rc=>{const ai=recoveryAllocIndex(rc,allocs,dsoNm),a=Number(rc.amount||0);if(ai>=0)exact.set(ai,(exact.get(ai)||0)+a);else rest+=a});
+    const restAmt=Math.max(0,amt-left-[...exact.values()].reduce((a,b)=>a+b,0)),raws=allocs.map((a,i)=>(Number(a.amount||0))-((exact.get(i)||0)+restAmt*(amt>0?Number(a.amount||0)/amt:0)));
+    const lf=redistributeDues(raws,left);
+    return allocs.map((a,i)=>({dso_id:a.dso_id||null,person:a.person,brand_id:a.brand_id||null,left:lf[i]}));
+  };
+  cq.forEach(c=>{const left=Number(c.amount||0)-(rec[c.id]||0);if(left>0.005)out.push({parts:partsOf(c,left),id:c.id,recd:c._recd,pd:c.payable_date||'',left,bid:c._bid||null,did:c._did||null,resp:c._resp||'',bo:String(c.brand_override||''),rb:recB[c.id]||{},rem:String(c.remarks||'')})});
   out.sort((a,b)=>a.recd<b.recd?-1:a.recd>b.recd?1:0);
   out.diag=dso?dg:null;
   return out;
 };
+/* Sales Entry: only the selected DSO's own share of each cheque is offered, so one DSO can never show another DSO's money as his recovery */
+const ownChequeShare=(list,dsoId)=>list.reduce((out,x)=>{
+  const ps=x.parts||[];if(!dsoId||ps.length<2&&!ps.some(p=>p.dso_id))return out.concat([x]);
+  const mine=ps.filter(p=>p.dso_id&&String(p.dso_id)===String(dsoId)).reduce((a,p)=>a+p.left,0);
+  if(ps.length>1||ps.some(p=>p.dso_id)){if(!ps.some(p=>p.dso_id&&String(p.dso_id)===String(dsoId)))return ps.every(p=>!p.dso_id)?out.concat([x]):out;}
+  const left=Math.min(x.left,mine);if(left>0.005)out.push({...x,left});return out;
+},[]);
 const chequeDueHtml=(list,bsel,pick)=>{const t=list.reduce((a,x)=>a+x.left,0),ln=x=>`Received ${dmy(x.recd)}${x.pd?' · payable '+dmy(x.pd):''}${x.label?' · '+esc(x.label):''}: ${money(x.left)}`;
   if(pick&&list.length)return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #d5dce8"><b>Cheque due: ${money(t)}</b><div class="muted" style="margin:3px 0 4px">Choose which cheque this recovery is taken from (pick one \u2014 required):</div>${list.map(x=>`<label style="display:flex;gap:8px;align-items:center;margin:3px 0;cursor:pointer${bsel&&x.bid===bsel?';font-weight:800;color:#b91c1c':''}"><input type="radio" name="chqPick" value="${x.id}" ${String(x.id)===pick.cur?'checked':''} style="width:auto;margin:0"> <span>${ln(x)}</span></label>`).join('')}</div>`;
   return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #d5dce8"><b>Cheque due: ${money(t)}</b>${list.length?list.map(x=>`<div style="margin-top:3px${bsel&&x.bid===bsel?';font-weight:800;color:#b91c1c':''}">${ln(x)}</div>`).join(''):'<div style="margin-top:3px">No cheque due.</div>'}${list.diag?`<div class="muted" style="margin-top:5px;font-size:12px">${list.diag.read===0?'No cheque of this retailer could be read for this login.':list.diag.n?list.diag.n+' cheque'+(list.diag.n>1?'s':'')+' (Tk '+Math.round(list.diag.amt).toLocaleString('en-US')+') of this retailer are hidden: they belong to another DSO, or the Responsible person text does not name you.':''}</div>`:''}</div>`};
@@ -2329,7 +2357,7 @@ async function salesPage(editId){
   const opts=(arr,label)=>arr.map(x=>`<option value="${x.id}">${esc(x[label])}</option>`).join('');
   $('page').innerHTML=`<div class="salesfit"><h1 class="page-title">${editing?'Edit Sales Entry':'Sales Entry'}</h1><div class="sub">${editing?'Change this entry and save.':'Record one DSO sales sheet with as many products as needed.'}</div>
 <div class="totals sticky" id="totals"></div>
-<div class="panel sec secdet"><div class="sec-h"><span class="sec-n">1</span>Retailer, DSO &amp; Brand details</div><div class="form-grid"><div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:13px;color:#182338;cursor:pointer"><input type="checkbox" id="sColl" style="width:auto"> Due collection only (no sale - just money received)</label></div><div><label>Date</label><input type="date" id="sDate"></div><div><label>Brand <span id="sBrandLogo" style="float:right"></span></label><select id="sBrand"></select></div><div><label>Road</label><select id="sRoad"></select></div><div><label>DSO</label><select id="sDso"></select></div><div><label>Retailer <a href="#" id="newRetLink" style="float:right;font-weight:700;color:#2563eb;text-decoration:none">＋ New retailer</a></label><select id="sRetailer"></select></div><div><label>Notes (optional)</label><input id="sNotes"></div><div id="collDue" style="grid-column:1/-1"></div><div id="newRetBox" class="hidden" style="grid-column:1/-1;background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px"><div class="form-grid"><div><label style="margin-top:0">New retailer name</label><input id="nrName"></div><div><label style="margin-top:0">Phone (optional)</label><input id="nrPhone"></div><div style="grid-column:1/-1"><label style="margin-top:0">Address (optional)</label><input id="nrAddr"></div></div><p class="muted" style="margin:6px 0 0;font-size:12px">The retailer is added to the road selected above.</p><div class="form-actions"><button id="nrSave">Save retailer</button><button class="secondary" id="nrCancel">Cancel</button></div><div id="nrMsg"></div></div></div></div>
+<div class="panel sec secdet"><div class="sec-h"><span class="sec-n">1</span>Retailer, DSO &amp; Brand details</div><div class="form-grid"><div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:13px;color:#182338;cursor:pointer"><input type="checkbox" id="sColl" style="width:auto"> Due collection only (no sale - just money received)</label></div><div><label>Date</label><input type="date" id="sDate"></div><div><label>Brand <span id="sBrandLogo" style="float:right"></span></label><select id="sBrand"></select></div><div><label>Road</label><select id="sRoad"></select></div><div><label>DSO</label><select id="sDso"></select></div><div><label>Visited Shop Today</label><input type="number" id="sVisitedShop" min="0" step="1" value="" placeholder="Number of shops visited (optional)"></div><div><label>Retailer <a href="#" id="newRetLink" style="float:right;font-weight:700;color:#2563eb;text-decoration:none">＋ New retailer</a></label><select id="sRetailer"></select></div><div><label>Notes (optional)</label><input id="sNotes"></div><div id="collDue" style="grid-column:1/-1"></div><div id="newRetBox" class="hidden" style="grid-column:1/-1;background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:4px"><div class="form-grid"><div><label style="margin-top:0">New retailer name</label><input id="nrName"></div><div><label style="margin-top:0">Phone (optional)</label><input id="nrPhone"></div><div style="grid-column:1/-1"><label style="margin-top:0">Address (optional)</label><input id="nrAddr"></div></div><p class="muted" style="margin:6px 0 0;font-size:12px">The retailer is added to the road selected above.</p><div class="form-actions"><button id="nrSave">Save retailer</button><button class="secondary" id="nrCancel">Cancel</button></div><div id="nrMsg"></div></div></div></div>
 <div class="panel sec" id="prodBox"><div class="sec-h"><span class="sec-n">2</span>Products<span class="prodtools">${userMode==='dso'&&!editing?'<button class="secondary" id="todayToggle">Today\'s entries</button>':''}<button class="secondary" id="addItem">＋ Add product</button> <a href="#" id="newModLink" style="font-weight:700;color:#2563eb;text-decoration:none;white-space:nowrap">＋ New model</a></span></div><div class="table-wrap itemscroll"><table class="items"><thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th><th></th></tr></thead><tbody id="itemRows"></tbody></table></div><div id="newModBox" class="hidden" style="background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px"><div class="form-grid"><div><label style="margin-top:0">Product name</label><input id="nmName"></div><div><label style="margin-top:0">Model code (optional)</label><input id="nmModel"></div><div><label style="margin-top:0">Sale price (Tk)</label><input id="nmPrice" type="number" min="0" step="0.01"></div></div><p class="muted" style="margin:6px 0 0;font-size:12px">The model is added to the brand selected above and picked in the product list.</p><div class="form-actions"><button id="nmSave">Save model</button><button class="secondary" id="nmCancel">Cancel</button></div><div id="nmMsg"></div></div></div>
 <div class="panel sec"><div class="sec-h"><span class="sec-n">3</span>Receiving &amp; Trade promotion</div><div class="form-grid recvgrid"><div><label>Cash received</label><input type="number" min="0" step="0.01" id="sReceived" value="0"></div><div id="listBox" class="hidden"></div><div id="chqField"><label id="chqLbl">Cheque received amount <span class="muted" style="font-weight:500">(counts as collection)</span></label><input type="number" min="0" step="0.01" id="sCheque" value="0"></div><div><label>Trade promotion amount</label><input type="number" min="0" step="0.01" id="sTp" value="0"></div><div id="chequeBox" class="hidden" style="grid-column:1/-1"><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label>Cheque payable date</label><input type="date" id="sChqDate"></div></div></div><div class="saverow"><button id="saveSale">${editing?'Update sales entry':'Save sales entry'}</button>${editing?'<button class="secondary" id="cancelEdit">Cancel</button>':''}</div></div></div>
 <div id="saleMsg"></div></div>${userMode==='dso'&&!editing?'<div class="panel hidden" id="todayBox" style="margin-top:18px"><h3>Your entries today</h3><p class="muted">Loading…</p></div>':''}`;
@@ -2467,7 +2495,7 @@ async function salesPage(editId){
       const cdue=chqListFilter(cdue0,sl);
       cdue.forEach(x=>{x.label=x.resp||[dnames[x.did],bnames[x.bid]].filter(Boolean).join(' · ')});
       /* only cheques of the selected brand can be collected; other brands' cheques are not offered */
-      const shown=allowedCheques(cdue,bsel);
+      const shown=ownChequeShare(allowedCheques(cdue,bsel),$('sDso').value);
       el.innerHTML=`<div class="notice" style="margin:0"><b>Verbal due: ${money(tot)}</b>${list.length?list.map(x=>`<div style="margin-top:3px${x.b===bsel&&x.l===sl?';font-weight:800;color:#b91c1c':''}">${esc(bnames[x.b]||'—')}${x.l?' ('+esc(String(x.l).toUpperCase())+')':''}: ${money(x.v)}</div>`).join(''):'<div style="margin-top:3px">No verbal due.</div>'}${chequeDueHtml(shown,bsel,{cur:chqPick})}</div>`;
       if(!shown.some(x=>String(x.id)===chqPick))chqPick='';
       el.querySelectorAll('input[name=chqPick]').forEach(i=>{i.onchange=()=>{chqPick=i.value}});
@@ -2486,7 +2514,7 @@ async function salesPage(editId){
   $('sRoad').onchange=fillRetailers;
   /* initial values */
   $('sDate').value=entry?.sale_date||today();
-  if(entry){$('sBrand').value=entry.brand_id;$('sRoad').value=entry.road_id;$('sTp').value=Number(entry.trade_promotion_amount||0);$('sReceived').value=Number(entry.received_amount||0);$('sNotes').value=entry.notes||''}
+  if(entry){$('sBrand').value=entry.brand_id;$('sRoad').value=entry.road_id;$('sTp').value=Number(entry.trade_promotion_amount||0);$('sReceived').value=Number(entry.received_amount||0);$('sNotes').value=entry.notes||'';$('sVisitedShop').value=Number(entry.visited_shop_today||0)}
   let oldChq=null;
   if(editing){try{const {data:cq}=await db.from('cheques').select('*').eq('sales_entry_id',editId).order('id').limit(1);if(cq&&cq[0]){oldChq=cq[0];$('chqField').classList.remove('hidden');$('sCheque').value=Number(oldChq.amount||0);$('sReceived').value=Math.max(0,Number(entry.received_amount||0)-Number(oldChq.amount||0));$('sChqDate').value=oldChq.payable_date||'';showChq()}}catch(e){}}
   if(userMode==='dso'&&currentDso){
@@ -2563,6 +2591,7 @@ async function salesPage(editId){
     const head={sale_date:$('sDate').value,brand_id:$('sBrand').value,road_id:$('sRoad').value,dso_id:$('sDso').value,retailer_id:$('sRetailer').value,trade_promotion_amount:Number($('sTp').value),received_amount:(Number($('sReceived').value)||0)+(Number($('sCheque').value)||0),notes:withList($('sNotes').value.trim())};
     const chqAmt=Number($('sCheque').value)||0,cashAmt=Number($('sReceived').value);
     if(!head.sale_date||!head.brand_id||!head.road_id||!head.dso_id)return msg(m,'Please select date, brand, road and DSO.');
+    const visitedRaw=String($('sVisitedShop').value).trim(),visitedShopToday=Number(visitedRaw||0);if(visitedRaw!==''&&(!Number.isInteger(visitedShopToday)||visitedShopToday<0))return msg(m,'Visited Shop Today must be a whole number of 0 or more (or leave it empty).');
     if(!head.retailer_id)return msg(m,'Please select a retailer, or click + New retailer to add one.');
     if(!Number.isFinite(head.trade_promotion_amount)||!Number.isFinite(head.received_amount)||!Number.isFinite(cashAmt)||cashAmt<0||chqAmt<0||head.trade_promotion_amount<0||head.received_amount<0)return msg(m,'Check trade promotion, cash and cheque amounts.');
     if(chqAmt>0&&!collOnly&&!$('sChqDate').value)return msg(m,'Enter the cheque payable date.');
@@ -2601,7 +2630,7 @@ async function salesPage(editId){
       /* Auto removed 01-Dec-B: a cheque must be ticked, no auto order */
       const rk=x=>x.bid&&x.bid===head.brand_id&&x.did===head.dso_id?0:x.bid&&x.bid===head.brand_id?1:(!x.bid&&(!x.did||x.did===head.dso_id))?2:3;
       open=allowedCheques(open,head.brand_id);
-      open=chqListFilter(open,selList());
+      open=ownChequeShare(chqListFilter(open,selList()),head.dso_id);
       open=[...open].sort((a,b)=>rk(a)-rk(b)||(a.recd<b.recd?-1:a.recd>b.recd?1:0));
       /* a cheque ticked in the Cheque due box takes the whole recovery */
       let picked=null;if(chqPick){picked=open.find(x=>String(x.id)===chqPick);if(!picked)return msg(m,'The cheque you selected is no longer due. Choose again. Nothing was saved.');open=[picked]}
@@ -2615,6 +2644,16 @@ async function salesPage(editId){
     btn.disabled=true;
     try{
       if(!(chqOnly&&!editing&&head.received_amount<=0))await saveEntry(editing?editId:null,head,collOnly?[]:used.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:x.unit_price})));
+      if(visitedRaw!==''&&!(chqOnly&&!editing&&head.received_amount<=0)){
+        let visitEntryId=editing?editId:null;
+        if(!visitEntryId){
+          const found=await db.from('sales_entries').select('id').eq('dso_id',head.dso_id).eq('retailer_id',head.retailer_id).eq('brand_id',head.brand_id).eq('sale_date',head.sale_date).order('created_at',{ascending:false}).limit(1);
+          if(found.error||!found.data||!found.data[0])throw new Error('Sales entry saved, but Visited Shop Today could not be linked. Edit this entry and save again.');
+          visitEntryId=found.data[0].id;
+        }
+        const vu=await db.from('sales_entries').update({visited_shop_today:visitedShopToday}).eq('id',visitEntryId);
+        if(vu.error)throw new Error('Sales entry saved, but Visited Shop Today was not saved: '+vu.error.message);
+      }
       if(recPlan.length){let re=await db.from('cheque_recoveries').insert(recPlan);if(re.error&&/entry_(brand|dso)_id/i.test(re.error.message||'')){re=await db.from('cheque_recoveries').insert(recPlan.map(({entry_brand_id,entry_dso_id,...q})=>q))}if(re.error)throw new Error('The entry was saved but the cheque recovery was not: '+re.error.message+'. Record it from Credit & Cheque Report › Recovery.')}
       if((chqAmt>0&&!collOnly)||oldChq){
         let eid=editing?editId:null;
@@ -2648,7 +2687,7 @@ async function salesPage(editId){
         }
       }catch(e){}}
       if(editing){go('reports');return}
-      rows=[newRow()];$('sTp').value=0;$('sReceived').value=0;$('sCheque').value=0;$('sChqDate').value='';showChq();$('sNotes').value='';renderItems();
+      rows=[newRow()];$('sTp').value=0;$('sReceived').value=0;$('sCheque').value=0;$('sChqDate').value='';showChq();$('sNotes').value='';$('sVisitedShop').value='';renderItems();
       chqPick='';showCollDue();
       msg(m,chqOnly?'Cheque recovery saved (cheque report only'+(head.received_amount>0?'; the cash part is saved as due collection':'')+').':collOnly?'Collection saved successfully.':'Sales entry saved successfully.','success');setTimeout(()=>{const n=m.querySelector('.notice.success');if(n)m.innerHTML=''},3000);loadToday();
     }catch(err){msg(m,err.message||String(err))}
