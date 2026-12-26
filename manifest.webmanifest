@@ -1,13 +1,12 @@
 {
-  "name": "Sheba Distribution Sales Management",
-  "short_name": "Sheba Sales",
-  "description": "Distribution sales, DSO, retailer and report management",
-  "start_url": "./",
-  "scope": "./",
+  "name": "Wave Sales System",
+  "short_name": "Wave Sales",
+  "description": "Sales, credit, cheque and DSO management.",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#14243a",
+  "background_color": "#0b3b75",
+  "theme_color": "#0b3b75",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -22,7 +21,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
