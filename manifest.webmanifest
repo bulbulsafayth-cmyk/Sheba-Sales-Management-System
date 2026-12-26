@@ -1,6 +1,6 @@
 {
-  "name": "Wave Sales System",
-  "short_name": "Wave Sales",
+  "name": "SeaWave Sales System",
+  "short_name": "SeaWave Sales",
   "description": "Sales, credit, cheque and DSO management.",
   "start_url": ".",
   "scope": ".",
