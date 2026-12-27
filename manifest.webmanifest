@@ -1,6 +1,6 @@
 {
-  "name": "SeaWave Sales System",
-  "short_name": "SeaWave Sales",
+  "name": "Sanguine Sales System",
+  "short_name": "Sanguine Sales",
   "description": "Sales, credit, cheque and DSO management.",
   "start_url": ".",
   "scope": ".",
@@ -9,13 +9,13 @@
   "theme_color": "#0b3b75",
   "icons": [
     {
-      "src": "icons/seawave-icon.svg?v=2",
+      "src": "icons/sanguine-icon.svg?v=1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/seawave-icon.svg?v=2",
+      "src": "icons/sanguine-icon.svg?v=1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
