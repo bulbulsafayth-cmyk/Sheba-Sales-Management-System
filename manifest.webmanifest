@@ -9,13 +9,13 @@
   "theme_color": "#0b3b75",
   "icons": [
     {
-      "src": "icons/sanguine-icon.svg?v=2",
+      "src": "icons/sanguine-icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/sanguine-icon.svg?v=2",
+      "src": "icons/sanguine-icon-maskable.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
