@@ -1,7 +1,7 @@
 /* Sheba Sales - service worker.
    Keeps the app window opening fast. Data is NEVER cached: every sale, report and login always goes to Supabase live. */
-const VER = 'sanguine-sales-v25';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/sanguine-icon.svg?v=4'];
+const VER = 'sanguine-sales-v26';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/sanguine-icon.svg?v=5'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)));
