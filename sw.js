@@ -1,6 +1,6 @@
 /* Sheba Sales - service worker.
    Keeps the app window opening fast. Data is NEVER cached: every sale, report and login always goes to Supabase live. */
-const VER = 'seawave-sales-v46';
+const VER = 'seawave-sales-v47';
 const SHELL = ['./', './index.html', './manifest.webmanifest?v=6', './icons/sanguine-sales-icon-v6.svg?v=6','./icons/sanguine-sales-icon-maskable-v6.svg?v=6'];
 
 self.addEventListener('install', e => {
