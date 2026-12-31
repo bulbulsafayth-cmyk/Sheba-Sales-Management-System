@@ -1,6 +1,6 @@
 /* Sheba Sales - service worker.
    Keeps the app window opening fast. Data is NEVER cached: every sale, report and login always goes to Supabase live. */
-const VER = 'seawave-sales-v65';
+const VER = 'seawave-sales-v66';
 const SHELL = ['./', './index.html', './manifest.webmanifest?v=6', './icons/sanguine-sales-icon-v6.svg?v=6','./icons/sanguine-sales-icon-maskable-v6.svg?v=6'];
 
 self.addEventListener('install', e => {
@@ -24,11 +24,17 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.hostname.endsWith('supabase.co')) return;            // live data: never cached
 
-  /* the page itself: always try the network first so a new version shows up on the next open */
+  /* Version 7.1 (Afia 31-12-2026): NO auto update. The page itself is
+     served from this version's own cache, so opening the app never
+     loads a new version by itself. A new version activates only when
+     the user taps Update Now (SKIP_WAITING), or on a first-ever open
+     with no cache yet. */
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(VER).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
+      caches.open(VER).then(c => c.match('./index.html')).then(hit => {
+        if (hit) return hit;
+        return fetch(req).then(res => { const copy = res.clone(); caches.open(VER).then(c => c.put('./index.html', copy)); return res; });
+      }).catch(() => fetch(req))
     );
     return;
   }
